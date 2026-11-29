@@ -10,10 +10,11 @@ never causes failure (FR-1.3, FR-2.3). Scores are application-computed, not YouT
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from ..durations import seconds_to_minutes
-from ..models import Video
+from ..models import Channel, Video
 from .text import TfidfModel, cosine, jaccard, shared_terms, tokenize
 
 SCORE_LABEL = "application-computed similarity (0-1); not a YouTube metric"
@@ -86,5 +87,67 @@ def rank_videos(
                 f"{seconds_to_minutes(source.duration_seconds)} min)"
             )
         results.append(Scored(cand.id, score, comps, reasons))
+    results.sort(key=lambda s: (-s.score, s.item_id))
+    return results
+
+
+def channel_doc(channel: Channel, recent_titles: list[str]) -> list[str]:
+    return (
+        tokenize(channel.title) * 2
+        + tokenize(channel.description)
+        + tokenize(channel.keywords) * 2
+        + tokenize(" ".join(recent_titles))
+    )
+
+
+def size_similarity(a: int | None, b: int | None) -> float | None:
+    """Similarity of audience size on a log scale; None if either count is hidden."""
+    if a is None or b is None or a <= 0 or b <= 0:
+        return None
+    return round(1.0 - min(1.0, abs(math.log10(a) - math.log10(b)) / 3.0), 4)
+
+
+def _topics(channel: Channel) -> set[str]:
+    return {t.rsplit("/", 1)[-1].lower() for t in channel.topic_categories}
+
+
+def rank_channels(
+    source: Channel,
+    source_recent: list[str],
+    candidates: list[tuple[Channel, list[str]]],
+    weights: dict[str, float],
+    min_score: float,
+) -> list[Scored]:
+    docs = {source.id: channel_doc(source, source_recent)}
+    for ch, recent in candidates:
+        docs[ch.id] = channel_doc(ch, recent)
+    model = TfidfModel(docs.values())
+    src_vec = model.vector(docs[source.id])
+    src_topics = _topics(source)
+    results: list[Scored] = []
+    for ch, _recent in candidates:
+        vec = model.vector(docs[ch.id])
+        text = round(cosine(src_vec, vec), 4)
+        ch_topics = _topics(ch)
+        topics = round(jaccard(src_topics, ch_topics), 4) if src_topics and ch_topics else None
+        size = size_similarity(source.subscriber_count, ch.subscriber_count)
+        comps = {"text": text, "topics": topics, "size": size}
+        score = _combine(comps, weights)
+        if score < min_score:
+            continue
+        reasons = []
+        terms = shared_terms(src_vec, vec)
+        if terms:
+            reasons.append("similar content themes: " + ", ".join(terms))
+        if topics:
+            common = sorted(src_topics & ch_topics)
+            reasons.append(
+                "shared YouTube topic categories: " + ", ".join(common).replace("_", " ")
+            )
+        if size is None:
+            reasons.append("subscriber statistics hidden or unavailable (size not compared)")
+        elif size >= 0.7:
+            reasons.append("comparable audience size")
+        results.append(Scored(ch.id, score, comps, reasons))
     results.sort(key=lambda s: (-s.score, s.item_id))
     return results

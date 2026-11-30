@@ -15,3 +15,9 @@ tags: [requirement, fr]
 **Evidence notes:** [[youtube-api-quota]], [[youtube-developer-policies-caching]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Replay provider evidence
+
+A replay smoke check verified that a synthetic video can be fetched through
+the provider and that a repeated lookup uses the cache without charging
+additional quota. See [[quota-management]].

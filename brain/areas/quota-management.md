@@ -24,3 +24,8 @@ Facts: [[youtube-api-quota]]. Decision: ADR-007 (`docs/adr/0007-quota-ledger.md`
 5. During development use replay mode (`YT_MCP_MODE=replay`, default) and the cache.
 6. Before a live demo: check `get_server_status`, avoid playlists over ~15 videos (about
    800 units), and re-authorise OAuth within 7 days ([[oauth-testing-mode-7-day-expiry]]).
+
+## Replay cache verification
+
+The replay smoke check fetched a synthetic video and looked it up again.
+The second lookup returned the same metadata without increasing quota usage.

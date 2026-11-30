@@ -40,3 +40,4 @@ Format: `- YYYY-MM-DD HH:MM | skill | author | detail`
 - 2026-11-25 12:17 | brain-refine | Naman Jindal | moved [[prompt-injection-untrusted-metadata]] to resources/ (status distilled)
 - 2026-11-25 12:17 | brain-refine | Naman Jindal | moved [[playlist-selection-greedy-knapsack]] to resources/ (status distilled)
 - 2026-11-25 12:17 | brain-refine | Kabir Ahuja | moved [[python-mcp-sdk-v2]] to resources/ (status distilled)
+- 2026-12-01 | vault update (AI-assisted) | Codex | Added [[macos-ci-runner-incident]] with runner queue evidence, the successful retry environment, and the [[TQ-5]] link.

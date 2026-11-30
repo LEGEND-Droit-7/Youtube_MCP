@@ -15,3 +15,9 @@ tags: [requirement, fr]
 **Evidence notes:** [[no-related-videos-endpoint]], [[tfidf-cosine-similarity]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Replay verification
+
+The public discovery smoke check resolved a synthetic channel handle and
+returned ranked channels. For a legacy custom URL, supply the channel
+handle or channel ID. See [[tfidf-cosine-similarity]].

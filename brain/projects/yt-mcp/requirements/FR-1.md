@@ -15,3 +15,8 @@ tags: [requirement, fr]
 **Evidence notes:** [[no-related-videos-endpoint]], [[tfidf-cosine-similarity]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Replay verification
+
+The public discovery smoke check returned metadata and ranked similar videos
+for a synthetic fixture. The ranking approach is described in [[tfidf-cosine-similarity]].

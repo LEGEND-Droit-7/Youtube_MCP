@@ -15,3 +15,7 @@ tags: [requirement, fr]
 **Evidence notes:** [[playlist-selection-greedy-knapsack]], [[iso8601-durations]], [[prompt-injection-untrusted-metadata]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Replay verification
+
+A private proposal required confirmation, and a confirmed retry returned the same playlist ID. See [[playlist-write-recovery]].

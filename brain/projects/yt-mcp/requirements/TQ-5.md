@@ -13,3 +13,8 @@ tags: [requirement, tq]
 **Evidence notes:** [[youtube-api-quota]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Offline CI rollout
+
+C2 adds replay-mode CI with synthetic fixtures. The scheduled live workflow
+is a separate step. Record the GitHub Actions result after reviewing the run.

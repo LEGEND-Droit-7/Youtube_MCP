@@ -36,3 +36,9 @@ ai_assisted: true
 - https://developers.google.com/identity/protocols/oauth2/native-app
 - https://datatracker.ietf.org/doc/html/rfc7636
 - https://developers.google.com/youtube/v3/guides/auth/installed-apps
+
+## Implementation check
+
+The OAuth smoke check generated a PKCE verifier and challenge, saved a
+synthetic token in a temporary profile, and verified the local token was
+removed after a mocked Google revocation.

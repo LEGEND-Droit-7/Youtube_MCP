@@ -29,3 +29,10 @@ Evidence: [[prompt-injection-untrusted-metadata]], [[oauth-installed-app-pkce]],
 
 - Never paste API keys, client secrets or tokens into chats, AI tools, issues or notes.
 - Real account data never goes into fixtures; fixtures are synthetic (`scripts/make_fixtures.py`).
+
+## Token storage and redaction check
+
+A local smoke check verified protected file permissions for a synthetic
+OAuth token and confirmed that credential-like log text is redacted.
+The Windows implementation uses user-bound DPAPI and an owner-only ACL.
+Windows behaviour is checked separately on the CI matrix.

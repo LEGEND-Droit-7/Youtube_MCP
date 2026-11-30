@@ -38,8 +38,9 @@ Obsidian. Every run of a brain skill is recorded in [[log]].
 
 - (empty)
 
-### projects/ (4)
+### projects/ (5)
 
+- [[macos-ci-runner-incident]] - macOS hosted runner queue incident
 - [[playlist-write-recovery]] - Playlist write recovery
 - [[requirements-map]] - Requirements map
 - [[2026-11-25-claude-code-bootstrap]] - AI session - Claude Code bootstrap of implementation, tests, skills and docs

@@ -35,7 +35,7 @@ jobs:
 
   test:
     name: test (${{ matrix.os }}, py${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -46,6 +46,8 @@ jobs:
             python: "3.12"
           - os: macos-latest
             python: "3.12"
+            # Preserve the check name while using a different hosted image.
+            runner: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

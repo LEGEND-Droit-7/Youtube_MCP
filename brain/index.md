@@ -38,8 +38,9 @@ Obsidian. Every run of a brain skill is recorded in [[log]].
 
 - (empty)
 
-### projects/ (3)
+### projects/ (4)
 
+- [[playlist-write-recovery]] - Playlist write recovery
 - [[requirements-map]] - Requirements map
 - [[2026-11-25-claude-code-bootstrap]] - AI session - Claude Code bootstrap of implementation, tests, skills and docs
 - [[yt-mcp]] - YT-MCP project hub

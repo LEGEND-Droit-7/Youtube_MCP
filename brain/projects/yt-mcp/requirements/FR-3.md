@@ -15,3 +15,7 @@ tags: [requirement, fr]
 **Evidence notes:** [[account-signals-no-watch-history]], [[oauth-installed-app-pkce]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Replay verification
+
+The replay smoke check returned recommendations from synthetic account signals.

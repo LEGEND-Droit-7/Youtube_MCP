@@ -15,3 +15,7 @@ tags: [requirement, fr]
 **Evidence notes:** [[account-signals-no-watch-history]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Replay verification
+
+The replay smoke check returned top channels from synthetic account signals.

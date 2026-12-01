@@ -20,3 +20,8 @@ C2 adds replay-mode CI with synthetic fixtures. The scheduled live workflow
 is a separate step. Record the GitHub Actions result after reviewing the run.
 
 **Hosted CI evidence:** [[macos-ci-runner-incident]] records the queued macOS attempts and the successful alternate hosted run.
+
+## Live verification evidence
+
+See [[youtube-live-setup-windows]] for setup and [[live-acceptance]]
+for the earlier manual run. Scheduled CI results are recorded separately.

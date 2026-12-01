@@ -38,8 +38,9 @@ Obsidian. Every run of a brain skill is recorded in [[log]].
 
 - (empty)
 
-### projects/ (5)
+### projects/ (6)
 
+- [[live-acceptance]] - Live YouTube acceptance
 - [[macos-ci-runner-incident]] - macOS hosted runner queue incident
 - [[playlist-write-recovery]] - Playlist write recovery
 - [[requirements-map]] - Requirements map
@@ -51,7 +52,7 @@ Obsidian. Every run of a brain skill is recorded in [[log]].
 - [[quota-management]] - Quota management
 - [[security-and-privacy]] - Security and privacy
 
-### resources/ (14)
+### resources/ (15)
 
 - [[account-signals-no-watch-history]] - Account signals without watch history
 - [[agent-skills-format]] - Agent Skills format
@@ -67,6 +68,7 @@ Obsidian. Every run of a brain skill is recorded in [[log]].
 - [[youtube-api-error-reasons]] - YouTube API error reasons
 - [[youtube-api-quota]] - YouTube API quota
 - [[youtube-developer-policies-caching]] - YouTube developer policies on caching and user data
+- [[youtube-live-setup-windows]] - YouTube live setup on Windows
 
 ### archive/ (0)
 

@@ -29,3 +29,8 @@ See [[FR-5]], [[NFR-4]], [ADR-0005](../../../docs/adr/0005-proposal-confirmation
 The replay check showed that an unconfirmed proposal is rejected. After
 confirmation, the same proposal can be retried without creating a second
 playlist. This check covers a completed write followed by a retry.
+
+## Automated regression coverage
+
+The [playlist gate tests](../../../tests/e2e/test_playlist_gate.py) exercise
+confirmation, partial recovery, and retries with synthetic data.

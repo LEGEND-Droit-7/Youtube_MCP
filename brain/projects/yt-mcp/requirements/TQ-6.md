@@ -13,3 +13,8 @@ tags: [requirement, tq]
 **Evidence notes:** [[youtube-api-quota]]
 
 **Traceability:** see `docs/traceability.md` and [[requirements-map]].
+
+## Offline verification
+
+The [quota preflight tests](../../../../tests/e2e/test_quota_preflight.py)
+verify that over-budget workflows are rejected before a provider call.

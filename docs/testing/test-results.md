@@ -1,5 +1,7 @@
 # Test results
 
+The dated runs below are prior project-checkout evidence. Their original run dates are preserved.
+
 ## Run of 25 Nov 2026 (local, before first push)
 
 Environment: macOS (Darwin 24.1), Python 3.12.4, `mcp` 2.3.0, replay mode, no network.
@@ -37,8 +39,10 @@ To be run by Aryan with a real API key and OAuth client before the demo:
 |---|---|---|---|---|
 | 2026-11-25 | `pytest -m live tests/live` | <= 20 | 3 passed | first contact with the real API |
 | 2026-11-25 | `scripts/run_full_demo.sh`: OAuth in browser, FR-1..FR-5 live, private 17-video playlist created, retry -> `already_created` | ~940 (incl. 17 inserts) | pass | found DEF-005 (link noise), fixed and re-verified live |
-The dated runs below are prior project-checkout evidence. Their original run dates are preserved.
 
 ## C3 verification on the new checkout
 
 - Offline pytest: **243 passed, 3 live tests deselected**.
+
+- [C3 GitHub Actions run](https://github.com/LEGEND-Droit-7/Youtube_MCP/actions/runs/46697164428) passed all 10 checks.
+- Independent replay on merge commit `868d704` verified that an unconfirmed request was blocked, confirmation created one synthetic playlist, and a retry returned the same playlist ID with `already_created=True`.

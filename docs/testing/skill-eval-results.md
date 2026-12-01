@@ -1,5 +1,7 @@
 # Agent Skill evaluation results (TQ-7)
 
+The dated results below are prior project-checkout evidence. Their original run dates are preserved.
+
 - **Run:** 2026-11-25 12:28 (local, replay mode, no quota used)
 - **Stage:** Stage 3 - Testing & CI
 - **Command:** `python scripts/run_skill_evals.py --stage "Stage 3 - Testing & CI"`
@@ -39,6 +41,8 @@ The `manual_llm` cases in each `skills/*/evals/evals.json` must be run in the de
 | LC-M1 | | | | | |
 | BI-M1 | | | | | |
 | BQ-M1 | | | | | |
-The dated results below are prior project-checkout evidence. Their original run dates are preserved.
 
 ## C3 automated skill evaluation on the new checkout
+
+- Independent automated evaluation on C3 merge commit `868d704` passed **18 of 18 cases**.
+- Manual MCP client evaluations are pending for this checkout.

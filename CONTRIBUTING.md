@@ -44,7 +44,7 @@ Use the PR template. A PR must:
 1. link its issue and list requirement IDs (FR/NFR/TQ/SK);
 2. include tests at the right level, or explain why none are needed;
 3. pass CI;
-4. update `docs/traceability.md` (and `CHANGELOG.md` under *Unreleased* for user-visible changes);
+4. update `docs/traceability.md`;
 5. state whether AI tools were used and confirm a human reviewed every AI-generated line.
 
 **Reviewer checklist:** requirement satisfied? tests meaningful (they would fail without the
@@ -53,8 +53,7 @@ only via `create_playlist`? errors carry `next_action`? the reviewer can explain
 
 ## Releases
 
-- Version in `pyproject.toml` and `src/yt_mcp/__init__.py`; changelog in `CHANGELOG.md`
-  (Keep a Changelog).
+- Version in `pyproject.toml` and `src/yt_mcp/__init__.py`.
 - Tag per stage on `main`: `v0.1.0-stage1`, `v0.2.0-stage2`, `v0.3.0-stage3`, `v1.0.0`
   (final, Stage 4). Run `python scripts/run_skill_evals.py --stage "<stage>"` before each tag (TQ-7).
 

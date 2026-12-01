@@ -13,7 +13,7 @@ Requirements: <!-- FR-x / NFR-x / TQ-x / SK-x -->
 - [ ] `ruff check` and `ruff format --check` pass
 - [ ] New YouTube calls are covered by a `QuotaPlan` pre-flight and metered
 - [ ] No secrets, tokens or real user data (code, fixtures, logs, notes)
-- [ ] `docs/traceability.md` (and `CHANGELOG.md` if user-visible) updated
+- [ ] `docs/traceability.md` updated
 - [ ] Brain/skill changes: `validate_brain.py` / `validate_skills.py` pass
 
 ## AI usage

@@ -35,3 +35,7 @@ ai_assisted: true
 
 - https://modelcontextprotocol.io/specification
 - https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio
+
+## Replay integration check
+
+The stdio smoke check discovered nine tools with structured output schemas and two skill resources. A get_video_details call returned the expected synthetic video in replay mode.

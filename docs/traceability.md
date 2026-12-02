@@ -83,3 +83,10 @@ records the manual Windows verification and distinguishes it from scheduled CI.
 + `server.py` (`StrictBool`) -> `tests/security/test_security.py::test_hostile_titles_cannot_bypass_confirmation`
 and `tests/e2e/test_playlist_gate.py::test_requires_explicit_confirmation` -> skill
 `video-to-playlist` step 5 -> eval V2P-3.
+
+## Independent audit (2 Dec 2026)
+
+DEF-012 to DEF-016 and their regression tests are in the [defect log](testing/defect-log.md):
+NFR-6 (`tests/unit/test_regressions.py::test_def012_*`), FR-8.1 (`test_def013_*`, `test_def014_*`),
+FR-1.2 (`test_def015_*`), NFR-5 (`tests/security/test_security.py::test_minimum_oauth_scopes`).
+FR-6.1 loopback sign-in: `tests/integration/test_oauth.py::test_loopback_callback_rejects_bad_state_then_accepts_good_state`.

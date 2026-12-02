@@ -25,7 +25,7 @@ need `youtube.readonly`. `playlists.insert` and `playlistItems.insert` accept ei
 ## Decision
 
 Option 3. `auth_start(scopes="read")` requests only `youtube.readonly`;
-`auth_start(scopes="read_write")` adds `youtube` (not `youtube.force-ssl`). The server checks
+`auth_start(scopes="read_write")` requests `youtube` alone (not `youtube.force-ssl`); that scope already includes read access, so `youtube.readonly` is not requested redundantly (NFR-5). The server checks
 granted scopes before each personal read (FR-3/FR-4) and before any write (FR-5) and returns
 `INSUFFICIENT_SCOPE` with the exact next action.
 

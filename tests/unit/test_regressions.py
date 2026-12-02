@@ -90,3 +90,62 @@ def test_def008_failed_playlist_source_is_visible_in_both_tools(make_ctx):
         assert sources["playlist_items"]["status"] == "partial"
         assert sources["playlist_items"]["count"] > 0
         assert sources["playlist_items"]["failed_playlists"][0]["error_code"] == "FORBIDDEN"
+
+
+def test_def012_playlist_topic_is_sanitised_before_search(make_ctx):
+    """DEF-012: propose_playlist sent the raw topic to search.list, so operators such as
+    '-', '|', quotes or 'intitle:' reached the API (NFR-6, AGENTS rule 4)."""
+    from yt_mcp.services import playlist
+
+    ctx = make_ctx()
+    seen: list[str] = []
+    original = ctx.raw_provider.search_videos
+
+    def spy(query, n, relevance_language=None):
+        seen.append(query)
+        return original(query, n, relevance_language)
+
+    ctx.raw_provider.search_videos = spy
+    playlist.propose_playlist(ctx, 'python -beginners "x" | intitle:foo', 60)
+    assert seen and all(ch not in seen[0] for ch in '-"|:')
+
+
+def test_def012_topic_without_searchable_words_is_rejected(make_ctx):
+    out = call_tool(make_ctx(), "propose_playlist", {"topic": "the - of", "total_minutes": 60})
+    assert not out["ok"] and out["error"]["code"] == "INVALID_INPUT"
+
+
+def test_def013_malformed_client_secrets_is_config_error(tmp_path):
+    from yt_mcp.auth.oauth import GoogleOAuth
+    from yt_mcp.config import Settings
+    from yt_mcp.errors import YtMcpError
+
+    for text in ("{not json", "[]", '{"installed": []}'):
+        secrets = tmp_path / "cs.json"
+        secrets.write_text(text)
+        auth = GoogleOAuth(Settings(mode="live", data_dir=tmp_path, client_secrets_file=secrets))
+        try:
+            auth.start("read")
+        except YtMcpError as err:
+            assert err.code == "CONFIG_ERROR"
+        else:
+            raise AssertionError("expected CONFIG_ERROR")
+
+
+def test_def014_boolean_is_not_accepted_as_integer(make_ctx):
+    out = call_tool(
+        make_ctx(), "find_similar_videos", {"video": "pyBasics001", "max_results": True}
+    )
+    assert not out["ok"]
+
+
+def test_def015_empty_search_query_is_explained(make_ctx, fixtures_copy):
+    """DEF-015: a source with no searchable text silently returned zero results."""
+    for item in fixtures_copy["videos"]["items"]:
+        if item["id"] == "pyBasics001":
+            item["snippet"].update(title="!!!", description="", tags=[])
+    out = call_tool(
+        make_ctx(fixtures=fixtures_copy), "find_similar_videos", {"video": "pyBasics001"}
+    )
+    assert out["ok"] and out["result_count"] == 0
+    assert out["notes"] and "searchable" in out["notes"][0]

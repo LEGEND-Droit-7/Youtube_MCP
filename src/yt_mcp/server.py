@@ -17,7 +17,7 @@ from typing import Annotated, Any
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
-from pydantic import Field, StrictBool
+from pydantic import Field, StrictBool, StrictInt
 
 from . import __version__
 from . import output_schemas as output
@@ -89,9 +89,9 @@ def create_server(ctx: AppContext) -> MCPServer:
     @mcp.tool(annotations=READ_ONLY)
     def find_similar_videos(
         video: Annotated[str, Field(description="YouTube video URL or 11-character video ID")],
-        max_results: Annotated[int, Field(description="Number of results, 1-25")] = 10,
+        max_results: Annotated[StrictInt, Field(description="Number of results, 1-25")] = 10,
         candidate_pool: Annotated[
-            int, Field(description="Candidates to fetch and rank, 5-50")
+            StrictInt, Field(description="Candidates to fetch and rank, 5-50")
         ] = 25,
     ) -> Annotated[CallToolResult, output.ToolOutput[output.SimilarVideos]]:
         """FR-1: find and rank videos similar to a given video, with reasons. Ranking is local
@@ -115,9 +115,9 @@ def create_server(ctx: AppContext) -> MCPServer:
                 description="Channel URL (youtube.com/@handle or /channel/UC...), @handle or channel ID"
             ),
         ],
-        max_results: Annotated[int, Field(description="Number of results, 1-10")] = 5,
+        max_results: Annotated[StrictInt, Field(description="Number of results, 1-10")] = 5,
         candidate_pool: Annotated[
-            int, Field(description="Candidate channels to compare, 3-20")
+            StrictInt, Field(description="Candidate channels to compare, 3-20")
         ] = 10,
     ) -> Annotated[CallToolResult, output.ToolOutput[output.SimilarChannels]]:
         """FR-2: find and rank channels similar to a given channel using channel descriptions
@@ -134,7 +134,9 @@ def create_server(ctx: AppContext) -> MCPServer:
     # ---------------------------------------------------------------- FR-3
     @mcp.tool(annotations=READ_ONLY)
     def recommend_videos(
-        max_results: Annotated[int, Field(description="Number of recommendations, 1-25")] = 10,
+        max_results: Annotated[
+            StrictInt, Field(description="Number of recommendations, 1-25")
+        ] = 10,
     ) -> Annotated[CallToolResult, output.ToolOutput[output.Recommendations | output.NoData]]:
         """FR-3 (OAuth): recommend videos from the signed-in user's liked videos, subscriptions
         and playlists, with short explanations. Watch history is not available from the API."""
@@ -146,7 +148,7 @@ def create_server(ctx: AppContext) -> MCPServer:
     @mcp.tool(annotations=READ_ONLY)
     def analyze_engagement(
         period_days: Annotated[
-            int, Field(description="Length of each comparison period, 7-365 days")
+            StrictInt, Field(description="Length of each comparison period, 7-365 days")
         ] = 90,
     ) -> Annotated[CallToolResult, output.ToolOutput[output.Engagement | output.NoData]]:
         """FR-4 (OAuth): analyse the user's liked videos, subscriptions and playlists - top
@@ -163,10 +165,10 @@ def create_server(ctx: AppContext) -> MCPServer:
     def propose_playlist(
         topic: Annotated[str, Field(description="Playlist topic, e.g. 'python decorators'")],
         total_minutes: Annotated[
-            int, Field(description="Maximum total duration in minutes, 5-600")
+            StrictInt, Field(description="Maximum total duration in minutes, 5-600")
         ],
         max_video_minutes: Annotated[
-            int | None, Field(description="Optional maximum length per video in minutes")
+            StrictInt | None, Field(description="Optional maximum length per video in minutes")
         ] = None,
         language: Annotated[
             str | None, Field(description="Optional language code, e.g. 'en', 'hi'")

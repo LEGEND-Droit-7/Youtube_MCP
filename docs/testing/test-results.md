@@ -24,16 +24,13 @@ Environment: macOS (Darwin 24.1), Python 3.12.4, `mcp` 2.3.0, replay mode, no ne
 
 ## CI runs
 
-Fill in after the first push: link to the GitHub Actions run for each stage tag.
-
 | Date | Commit / tag | CI run | Result | Notes |
 |---|---|---|---|---|
-| | `v0.1.0-stage1` | | | |
-| | `v0.3.0-stage3` | | | |
+| 2026-12-01 | `868d704` (C3 merge) | [run 46697164428](https://github.com/LEGEND-Droit-7/Youtube_MCP/actions/runs/46697164428) | 10/10 checks passed | Release tags are applied by the team on `main` after acceptance (see Stage 4 review) |
 
 ## Live smoke test
 
-To be run by Aryan with a real API key and OAuth client before the demo:
+Run with a real API key and OAuth client before the demo:
 
 | Date | Test | Units used | Result | Notes |
 |---|---|---|---|---|
@@ -46,3 +43,11 @@ To be run by Aryan with a real API key and OAuth client before the demo:
 
 - [C3 GitHub Actions run](https://github.com/LEGEND-Droit-7/Youtube_MCP/actions/runs/46697164428) passed all 10 checks.
 - Independent replay on merge commit `868d704` verified that an unconfirmed request was blocked, confirmation created one synthetic playlist, and a retry returned the same playlist ID with `already_created=True`.
+
+## Independent audit on branch `feat/audit-fixes` (2 Dec 2026, macOS, Python 3.14, replay)
+
+- Offline pytest: **248 passed**, 1 skipped (Windows DPAPI/DACL), 3 live deselected. Ruff, skill and vault validators, 18/18 skill evaluations, secret scan and `local-check` pass.
+- A separate stdio probe (about 60 checks over a real subprocess) covered every tool, both resources, the confirmation gate, no-duplicate retry and the auth/no-channel cases.
+- Live smoke (`pytest -m live tests/live`, 2026-12-02, run on this branch with the project API key): **3 passed**, within the 20-unit / 2-search budget. No OAuth write was performed.
+
+Live OAuth acceptance (`scripts/demo.py --live`, 2026-12-02, user-approved): all 9 tools ran against the real API with a signed-in account. `create_playlist` without `confirmed` returned `CONFIRMATION_REQUIRED`; with `confirmed=true` it created one **private** playlist (2/2 videos), and a retry of the same proposal returned `already_created=true` with the same playlist ID (FR-5.6). The playlist is a test artefact and can be deleted in YouTube Studio.

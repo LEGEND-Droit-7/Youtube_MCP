@@ -15,5 +15,6 @@
 
 - Run and record the manual evaluations in the demo MCP client. The automated skill results cover the scripted cases.
 - Record a successful scheduled live workflow run in this repository. Earlier live smoke and OAuth runs are documented in the test results and vault.
+- Release tags: none exist yet. Tag `main` (for example `v1.0.0`) only after the team accepts the release.
 - Track the legacy custom-channel URL fallback, timeout and closed-state retention, and operator guidance for uncertain writes as follow-up work.
 - Record team acceptance and a release tag when those steps are performed.

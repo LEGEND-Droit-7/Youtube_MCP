@@ -86,8 +86,15 @@ class GoogleOAuth:
         path: Path | None = self.settings.client_secrets_file
         if not path or not Path(path).exists():
             raise config_missing()
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        try:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise config_missing() from None
+        if not isinstance(data, dict):
+            raise config_missing()
         block = data.get("installed") or data.get("web") or {}
+        if not isinstance(block, dict):
+            raise config_missing()
         if not block.get("client_id"):
             raise config_missing()
         return block

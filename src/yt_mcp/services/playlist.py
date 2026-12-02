@@ -32,13 +32,13 @@ from typing import Any
 
 from ..context import AppContext
 from ..durations import format_hms, seconds_to_minutes
-from ..errors import YtMcpError
+from ..errors import YtMcpError, invalid_input
 from ..models import Video
 from ..provider.errors import no_channel_error
 from ..quota import QuotaPlan, quota_workflow
 from .discovery import UNTRUSTED_NOTICE, _video_search_plan
 from .similarity import video_doc
-from .text import TfidfModel, cosine, tokenize
+from .text import TfidfModel, build_search_query, cosine, tokenize
 
 STOP_ON = {
     "QUOTA_EXCEEDED",
@@ -113,10 +113,15 @@ def propose_playlist(
     title: str | None = None,
 ) -> dict[str, Any]:
     pool = 50 if total_minutes <= 180 else 100
-    plan = _video_search_plan(ctx, QuotaPlan(), topic, pool, language=language)
+    # NFR-6 / AGENTS rule 4: the topic is never sent as a raw search string, so operators such
+    # as '-', '|', quotes or 'intitle:' cannot alter the request.
+    query = build_search_query(topic, [], max_terms=8)
+    if not query:
+        raise invalid_input("topic", "must contain at least one searchable word")
+    plan = _video_search_plan(ctx, QuotaPlan(), query, pool, language=language)
     estimated = ctx.ledger.require(plan, allow_cache_only=True)
 
-    ids = ctx.provider.search_videos(topic, pool, relevance_language=language)
+    ids = ctx.provider.search_videos(query, pool, relevance_language=language)
     videos = ctx.provider.get_videos(ids) if ids else []
 
     total_s = total_minutes * 60

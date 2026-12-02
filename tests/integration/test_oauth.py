@@ -76,7 +76,7 @@ def test_start_requests_minimum_scopes_with_pkce(tmp_path, secrets_file):
         assert "client_secret" not in out["authorization_url"]
         out_rw = auth.start("read_write")
         q2 = parse_qs(urlparse(out_rw["authorization_url"]).query)
-        assert set(q2["scope"][0].split()) == {SCOPE_READONLY, SCOPE_WRITE}
+        assert set(q2["scope"][0].split()) == {SCOPE_WRITE}
     finally:
         auth._pending["done"] = True
 
@@ -186,3 +186,49 @@ def test_windows_legacy_token_is_migrated_and_protected(tmp_path):
     assert store.load() == sample
     assert store.delete()
     assert store.load() is None
+
+
+def test_loopback_callback_rejects_bad_state_then_accepts_good_state(tmp_path):
+    """The real sign-in path: browser redirect to the 127.0.0.1 listener (FR-6.1, NFR-5)."""
+    import urllib.error
+    import urllib.request
+    from urllib.parse import parse_qs, urlparse
+
+    import httpx
+
+    from yt_mcp.auth.oauth import GoogleOAuth
+    from yt_mcp.config import Settings
+
+    secrets = tmp_path / "cs.json"
+    secrets.write_text(json.dumps({"installed": {"client_id": "cid.example"}}))
+    exchanges: list[str] = []
+
+    def token_endpoint(request: httpx.Request) -> httpx.Response:
+        exchanges.append(request.content.decode())
+        return httpx.Response(
+            200,
+            json={
+                "access_token": "at-" + "a" * 8,
+                "refresh_token": "rt-" + "b" * 8,
+                "expires_in": 3600,
+                "scope": SCOPE_WRITE,
+            },
+        )
+
+    auth = GoogleOAuth(
+        Settings(mode="live", data_dir=tmp_path, client_secrets_file=secrets),
+        http=httpx.Client(transport=httpx.MockTransport(token_endpoint)),
+    )
+    started = auth.start("read_write")
+    state = parse_qs(urlparse(started["authorization_url"]).query)["state"][0]
+
+    def hit(query: str) -> int:
+        try:
+            return urllib.request.urlopen(started["redirect_uri"] + query, timeout=5).status  # noqa: S310
+        except urllib.error.HTTPError as err:
+            return err.code
+
+    assert hit("?code=abc&state=WRONG") == 400 and not auth.is_authorized()
+    assert hit(f"?code=abc&state={state}") == 200 and auth.is_authorized()
+    assert "code_verifier=" in exchanges[-1]
+    assert auth.store.permissions_ok()

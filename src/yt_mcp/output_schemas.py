@@ -109,6 +109,7 @@ class SimilarVideos(Discovery):
     source: PublicVideo
     results: list[SimilarVideo]
     excluded: dict[str, int]
+    notes: list[str]
 
 
 class SimilarChannels(Discovery):

@@ -134,6 +134,12 @@ def find_similar_videos(
         seen_titles.add(norm)
         candidates.append(video)
 
+    notes: list[str] = []
+    if not query:
+        notes.append(
+            "The source video has no searchable title, tags or description, so no candidates "
+            "could be searched. Try a video with a more descriptive title."
+        )
     ranked = rank_videos(
         source, candidates, ctx.settings.video_weights, ctx.settings.min_similarity
     )
@@ -153,6 +159,7 @@ def find_similar_videos(
         "result_count": len(results),
         "search_query_used": query,
         "excluded": {k: v for k, v in excluded.items() if v},
+        "notes": notes,
         "score_label": SCORE_LABEL,
         "weights": ctx.settings.video_weights,
         "method": "Candidates from search.list; ranked locally with TF-IDF cosine over "

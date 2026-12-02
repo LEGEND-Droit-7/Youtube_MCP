@@ -19,7 +19,7 @@ pytestmark = pytest.mark.security
 
 def test_minimum_oauth_scopes():
     assert SCOPE_SETS["read"] == [SCOPE_READONLY]
-    assert set(SCOPE_SETS["read_write"]) == {SCOPE_READONLY, SCOPE_WRITE}
+    assert SCOPE_SETS["read_write"] == [SCOPE_WRITE]  # covers reads; no redundant scope
     assert SCOPE_FORCE_SSL not in SCOPE_SETS["read_write"]  # ADR-002: narrower scope chosen
 
 

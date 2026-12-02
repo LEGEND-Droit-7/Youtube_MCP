@@ -28,7 +28,7 @@ Cost: 1 unit. Errors: `INVALID_VIDEO_REFERENCE`, `VIDEO_NOT_FOUND`.
 
 Returns: `source{...}, results[]{...video fields, similarity, score_components{text, tags,
 category, duration}, why_similar[]}, result_count, search_query_used, excluded{source_video,
-duplicate, unavailable_private_deleted_or_live, below_similarity_threshold}, score_label,
+duplicate, unavailable_private_deleted_or_live, below_similarity_threshold}, notes[], score_label,
 weights, method, quota_estimate`. Cost: <= 2 units + 1 search call.
 
 ### `find_similar_channels` (FR-2)
@@ -67,7 +67,7 @@ Every section carries a `source` label (`app-computed` or `reported by YouTube`)
 ### `propose_playlist` (FR-5, no write)
 | Param | Type | Default | Rules |
 |---|---|---|---|
-| `topic` | string | - | 2-100 chars |
+| `topic` | string | - | 2-100 chars; only plain words are searched (operators are stripped) and it needs at least one searchable word |
 | `total_minutes` | int | - | 5-600 (the total is never exceeded) |
 | `max_video_minutes` | int / null | null | 1-`total_minutes` |
 | `language` | string / null | null | `en`, `hi`, `pt-BR`... (videos without language metadata are excluded, not guessed) |
@@ -98,7 +98,7 @@ Errors: `CONFIRMATION_REQUIRED`, `PROPOSAL_NOT_FOUND`, `PROPOSAL_CHANGED`, `PROP
 ### `auth_start` (FR-6)
 | Param | Type | Default | Rules |
 |---|---|---|---|
-| `scopes` | string | `read` | `read` (`youtube.readonly`) or `read_write` (+ `youtube`) |
+| `scopes` | string | `read` | `read` (`youtube.readonly`) or `read_write` (`youtube`, which also covers reads) |
 | `revoke` | boolean | `false` | `true` revokes at Google and deletes stored tokens |
 
 Live: returns `authorization_url, redirect_uri (127.0.0.1 loopback), requested_scopes,

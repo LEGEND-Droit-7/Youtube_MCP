@@ -13,7 +13,7 @@ WRITE_SCOPES = {SCOPE_WRITE, SCOPE_FORCE_SSL}
 
 SCOPE_SETS = {
     "read": [SCOPE_READONLY],
-    "read_write": [SCOPE_READONLY, SCOPE_WRITE],
+    "read_write": [SCOPE_WRITE],  # `youtube` already covers reads; request nothing extra (NFR-5)
 }
 
 

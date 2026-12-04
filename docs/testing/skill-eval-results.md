@@ -31,7 +31,7 @@ The dated results below are prior project-checkout evidence. Their original run 
 ## Manual (LLM-in-the-loop) evaluations
 
 The `manual_llm` cases in each `skills/*/evals/evals.json` must be run in the demo MCP client
-(ADR-0006) before each stage submission. Record the outcome below.
+(ADR-0006) before each stage submission. See the [Stage 4 expected evidence](../reviews/stage-4-review.md#open-checks). The date, client, tester and result fields below are reserved for observed runs.
 
 | Case | Date | Client | Result | Notes | Tester |
 |---|---|---|---|---|---|

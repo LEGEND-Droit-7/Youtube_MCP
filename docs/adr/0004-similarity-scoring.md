@@ -1,6 +1,6 @@
 # ADR-0004: Similarity scoring formula, weights and thresholds
 
-- **Status:** Proposed (implemented and tuned on fixtures in v0.4.0)
+- **Status:** Accepted by Naman Jindal (2026-12-04)
 - **Date:** 2026-11-25
 - **Deciders:** Kabir Ahuja, Aryan Malik, Naman Jindal
 - **Requirements:** FR-1.3, FR-2.2, FR-2.3, FR-3.2, FR-5.2, FR-5.8, Appendix C (weights/thresholds)

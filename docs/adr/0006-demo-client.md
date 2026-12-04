@@ -1,6 +1,6 @@
 # ADR-0006: MCP client for the Stage 4 demonstration
 
-- **Status:** Proposed (team to confirm before Stage 4)
+- **Status:** Accepted by Naman Jindal (2026-12-04)
 - **Date:** 2026-11-25
 - **Deciders:** Kabir Ahuja, Aryan Malik, Naman Jindal
 - **Requirements:** Stage 4 (demonstrate FR-1..FR-5 in an MCP client), Appendix C

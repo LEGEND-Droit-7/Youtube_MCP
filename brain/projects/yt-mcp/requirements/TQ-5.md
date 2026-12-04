@@ -25,3 +25,6 @@ is a separate step. Record the GitHub Actions result after reviewing the run.
 
 See [[youtube-live-setup-windows]] for setup and [[live-acceptance]]
 for the earlier manual run. Scheduled CI results are recorded separately.
+
+- [x] Live workflow configured and manually verified on main at 3233d59 (2026-12-04). All three smoke tests passed, including the quota-budget check. [GitHub Actions run](https://github.com/LEGEND-Droit-7/Youtube_MCP/actions/runs/47383701646)
+- [ ] First automatic run triggered by the schedule.

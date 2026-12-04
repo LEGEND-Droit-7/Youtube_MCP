@@ -1,6 +1,6 @@
 # ADR-0001: Runtime and language - Python 3.11+ with the official MCP Python SDK v2
 
-- **Status:** Proposed (implemented in v0.4.0; team to confirm in Stage 2 review)
+- **Status:** Accepted by Naman Jindal (2026-12-04)
 - **Date:** 2026-11-25
 - **Deciders:** Kabir Ahuja, Aryan Malik, Naman Jindal
 - **Requirements:** SRS 2.4, Appendix C (language/runtime), FR-7.1, TQ-1..TQ-3, SK-2

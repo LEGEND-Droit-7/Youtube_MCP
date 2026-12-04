@@ -1,6 +1,6 @@
 # ADR-0003: Local persistence in SQLite and cache TTL per resource kind
 
-- **Status:** Proposed (implemented in v0.4.0)
+- **Status:** Accepted by Naman Jindal (2026-12-04)
 - **Date:** 2026-11-25
 - **Deciders:** Kabir Ahuja, Aryan Malik, Naman Jindal
 - **Requirements:** FR-7.3, FR-7.4, NFR-1, NFR-2, NFR-7, Appendix C (cache/data store, TTL)

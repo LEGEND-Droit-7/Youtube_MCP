@@ -37,6 +37,11 @@ Run with a real API key and OAuth client before the demo:
 | 2026-11-25 | `pytest -m live tests/live` | <= 20 | 3 passed | first contact with the real API |
 | 2026-11-25 | `scripts/run_full_demo.sh`: OAuth in browser, FR-1..FR-5 live, private 17-video playlist created, retry -> `already_created` | ~940 (incl. 17 inserts) | pass | found DEF-005 (link noise), fixed and re-verified live |
 
+## GitHub live API verification
+
+- 2026-12-04, main at `3233d59`, manual GitHub Actions dispatch. All three live smoke tests passed in 0.86 seconds, including the quota-budget check. The configured limits were 20 units and two search calls. [Run](https://github.com/LEGEND-Droit-7/Youtube_MCP/actions/runs/47383701646)
+- The first automatic scheduled run remains pending.
+
 ## C3 verification on the new checkout
 
 - Offline pytest: **243 passed, 3 live tests deselected**.

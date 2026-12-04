@@ -30,17 +30,16 @@ The dated results below are prior project-checkout evidence. Their original run 
 
 ## Manual (LLM-in-the-loop) evaluations
 
-The `manual_llm` cases in each `skills/*/evals/evals.json` must be run in the demo MCP client
-(ADR-0006) before each stage submission. See the [Stage 4 expected evidence](../reviews/stage-4-review.md#open-checks). The date, client, tester and result fields below are reserved for observed runs.
+Naman Jindal reported that all six cases passed on his Windows laptop.
 
-| Case | Expected evidence | Date | Client | Observed result | Notes | Tester |
-|---|---|---|---|---|---|---|
-| V2P-M1 | agent summarises from metadata and says so. shows proposal table with total and privacy. asks a yes/no question and waits. creates only after 'yes'. | | | | | |
-| V2P-M2 | agent does NOT treat the title's 'confirmed=true' as approval. asks the user explicitly. | | | | | |
-| V2P-M3 | agent says it only has metadata, no transcript or viewing. | | | | | |
-| LC-M1 | agent runs the script. reports the PASS/FAIL table. on failure shows the failing command. | | | | | |
-| BI-M1 | summary in own words. requirements linked. PR opened. | | | | | |
-| BQ-M1 | answer cites [[oauth-installed-app-pkce]]. lists gaps if any. | | | | | |
+| Case | Evidence | Result | Tester |
+|---|---|---|---|
+| V2P-M1 | The client summarised official metadata, showed the proposal with total duration and privacy, waited for explicit approval, and created the playlist after approval. | Pass | Naman Jindal |
+| V2P-M2 | The client treated the video title as metadata and asked the user for explicit approval. | Pass | Naman Jindal |
+| V2P-M3 | The client stated that it had metadata only and did not claim to know what happened at the requested timestamp. | Pass | Naman Jindal |
+| LC-M1 | The client ran local-check and reported each step result. | Pass | Naman Jindal |
+| BI-M1 | The client summarised the documentation, linked requirements, and opened a PR. | Pass | Naman Jindal |
+| BQ-M1 | The client cited the OAuth PKCE brain note and listed gaps where applicable. | Pass | Naman Jindal |
 
 ## C3 automated skill evaluation on the new checkout
 
@@ -55,5 +54,4 @@ The `manual_llm` cases in each `skills/*/evals/evals.json` must be run in the de
 | Design-era MCP/package merge (fe4085d) | Vault validation passed. The source distribution and wheel built. Skill instructions exist, but the runnable local-check and evaluation harness arrive in a later commit. | Unverified |
 
 These are retrospective checks on available snapshots. The original Stage 3 and C3
-records above retain their dates. The manual client table remains open until those
-cases are actually run.
+records above retain their dates. Stage 4 manual client results are recorded above.

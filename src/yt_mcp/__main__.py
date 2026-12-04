@@ -25,7 +25,7 @@ def main() -> None:
         with ctx.maintain_cache():
             create_server(ctx).run("stdio")
     finally:
-        ctx.storage.close()
+        ctx.close()
 
 
 if __name__ == "__main__":

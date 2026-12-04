@@ -55,10 +55,25 @@ Type each prompt and click **Allow** on each tool call, so the TA sees the tool 
 **Proof it is real:** show the playlist on YouTube, and in Google Cloud Console ->
 *APIs & Services -> YouTube Data API v3 -> Metrics* show the request count rising.
 
+### Record the observed client behaviour
+
+Use a separate proposal for the decline case. Confirm its preview has no write and stop
+after declining. For the approval case, ask the client to run video-to-playlist on the
+source video with a total, per-video maximum and language. Record the preview and the
+explicit user approval, inspect the resulting private playlist, and check that the client
+reports a short playlist analysis. Retry the same approved proposal and check its playlist
+ID matches. Record only the outcome of that check and avoid storing private playlist URLs,
+credentials, or account data.
+
+Use the manual evaluation table in [skill evaluation results](testing/skill-eval-results.md)
+to record the date, revision, client, tester and outcome of each case. End the session with
+auth_start using revoke=true, and check both Google's revocation result and local token
+removal. Run the same engineering and traceability checks below during the demo.
+
 ## 3. Engineering evidence (4 min, terminal + GitHub)
 
 ```bash
-pytest -q                                          # 214 tests, ~2 s, no network
+pytest -q                                          # offline suite
 python skills/local-check/scripts/local_check.py   # SK-2: PASS per step
 python scripts/run_skill_evals.py --no-write       # TQ-7: 18/18
 python skills/brain-query/scripts/brain_query.py "why youtube scope instead of force-ssl" --no-log   # SK-5

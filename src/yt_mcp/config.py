@@ -106,6 +106,7 @@ class Settings:
     http_max_retries: int = 2
 
     # Cache (FR-7.3, NFR-7)
+    cache_in_memory: bool = False
     cache_ttls: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_CACHE_TTLS))
 
     # Proposals (FR-5.4)
@@ -175,6 +176,7 @@ class Settings:
             costs=costs,
             http_timeout_seconds=_env_float("YT_MCP_HTTP_TIMEOUT", 10.0),
             http_max_retries=min(_env_int("YT_MCP_HTTP_RETRIES", 2), 2),  # NFR-1: at most 2
+            cache_in_memory=env.get("YT_MCP_CACHE_IN_MEMORY") == "1",
             cache_ttls=ttls,
             proposal_ttl_seconds=_env_int("YT_MCP_PROPOSAL_TTL", 30 * 60),
             min_video_seconds=_env_int("YT_MCP_MIN_VIDEO_SECONDS", 60),

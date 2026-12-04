@@ -20,6 +20,7 @@ Significant defects found during development, each with a regression test.
 | DEF-014 | 2026-12-02 | independent audit | FR-8.1 | `max_results: true` was accepted as `1` | SDK lax coercion ran before `require_int` | `StrictInt` on integer tool parameters | `tests/unit/test_regressions.py::test_def014_*` | Fixed |
 | DEF-015 | 2026-12-02 | independent audit | FR-1.2 | A source video with no searchable text returned zero results with no explanation | empty query silently skipped the search | return an explanatory `notes` entry | `tests/unit/test_regressions.py::test_def015_*` | Fixed |
 | DEF-016 | 2026-12-02 | independent audit | NFR-5 | `read_write` requested `youtube.readonly` as well as `youtube` | redundant scope | request `youtube` only (covers reads); ADR-0002 updated | `tests/security/test_security.py::test_minimum_oauth_scopes` | Fixed |
+| DEF-017 | 2026-12-04 | SRS audit | NFR-7 | Expired cache rows remained on disk while the server was closed | Cleanup depended on the server lifecycle | Add standalone cleanup and an optional process-local cache | tests/unit/test_cache_cleanup.py | Covered offline ([#13](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/13)) |
 
 ## Process
 

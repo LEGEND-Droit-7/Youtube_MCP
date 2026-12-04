@@ -15,6 +15,14 @@ from typing import Any
 
 from .config import MAX_CACHE_TTL_SECONDS
 
+
+def delete_expired_cache(connection: sqlite3.Connection, max_age_seconds: int, now: float) -> int:
+    return connection.execute(
+        "DELETE FROM cache_entries WHERE expires_at <= ? OR fetched_at <= ?",
+        (now, now - max_age_seconds),
+    ).rowcount
+
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cache_entries (
     cache_key   TEXT PRIMARY KEY,
@@ -145,11 +153,11 @@ class Storage:
     def cache_purge_expired(self, max_age_seconds: int, now: float | None = None) -> int:
         """Delete expired entries and anything older than the absolute maximum (NFR-7)."""
         now = time.time() if now is None else now
-        cur = self.execute(
-            "DELETE FROM cache_entries WHERE expires_at <= ? OR fetched_at <= ?",
-            (now, now - max_age_seconds),
-        )
-        return cur.rowcount
+        with self._lock:
+            return delete_expired_cache(self._conn, max_age_seconds, now)
+
+    def cache_clear(self) -> None:
+        self.execute("DELETE FROM cache_entries")
 
     def cache_purge_non_public_videos(self) -> None:
         """Remove legacy video entries without an explicit public status (NFR-7)."""

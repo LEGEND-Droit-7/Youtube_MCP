@@ -40,6 +40,8 @@ Obsidian. Every run of a brain skill is recorded in [[log]].
 
 ### projects/ (6)
 
+- [[stage-2-vault-review]] ? Stage 2 design review
+- [[stage-3-vault-review]] ? Stage 3 testing and CI review
 - [[live-acceptance]] - Live YouTube acceptance
 - [[macos-ci-runner-incident]] - macOS hosted runner queue incident
 - [[playlist-write-recovery]] - Playlist write recovery

@@ -16,9 +16,8 @@ import validate_skills  # noqa: E402
 
 
 def test_all_skills_valid():
-    for folder in sorted((ROOT / "skills").iterdir()):
-        if folder.is_dir():
-            assert validate_skills.validate_skill(folder) == [], folder.name
+    for folder in validate_skills.skill_folders(ROOT / "skills"):
+        assert validate_skills.validate_skill(folder) == [], folder.name
 
 
 def test_skill_validator_catches_bad_name(tmp_path):

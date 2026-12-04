@@ -1,4 +1,4 @@
-"""Validate every skills/*/SKILL.md (CI step; SRS 6.1, 6.2).
+"""Validate every SKILL.md under skills/ (CI step; SRS 6.1, 6.2).
 
 Checks: YAML frontmatter present; ``name`` matches the folder and the Agent Skills naming
 rule; ``description`` present and <= 1024 chars; no angle brackets in name/description;
@@ -24,6 +24,8 @@ REQUIRED_SKILLS = {
     "brain-ingest",
     "brain-refine",
     "brain-query",
+    "brain/brain-query",
+    "brain/brain-refine",
 }
 
 
@@ -94,11 +96,15 @@ def validate_skill(folder: Path) -> list[str]:
     return errors
 
 
+def skill_folders(skills_dir: Path) -> list[Path]:
+    return sorted(path.parent for path in skills_dir.rglob("SKILL.md"))
+
+
 def main() -> int:
     skills_dir = ROOT / "skills"
-    folders = sorted(p for p in skills_dir.iterdir() if p.is_dir())
+    folders = skill_folders(skills_dir)
     errors: list[str] = []
-    missing = REQUIRED_SKILLS - {f.name for f in folders}
+    missing = REQUIRED_SKILLS - {folder.relative_to(skills_dir).as_posix() for folder in folders}
     errors += [f"required skill '{m}' is missing" for m in sorted(missing)]
     for folder in folders:
         errors += validate_skill(folder)

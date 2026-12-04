@@ -57,20 +57,26 @@ class AppContext:
     clock: Callable[[], float] = time.time
     extras: dict[str, Any] = field(default_factory=dict)
 
+    def close(self) -> None:
+        if self.provider.storage is not self.storage:
+            self.provider.storage.close()
+        self.storage.close()
+
     @contextmanager
     def maintain_cache(self):
         """Purge expired public metadata while the stdio server is idle."""
         stop = Event()
+        cache = self.provider.storage
 
         def purge() -> None:
             while True:
-                self.storage.cache_changed.clear()
+                cache.cache_changed.clear()
                 if stop.is_set():
                     break
-                self.storage.cache_purge_expired(MAX_CACHE_TTL_SECONDS)
-                expiry = self.storage.cache_next_expiry(MAX_CACHE_TTL_SECONDS)
+                cache.cache_purge_expired(MAX_CACHE_TTL_SECONDS)
+                expiry = cache.cache_next_expiry(MAX_CACHE_TTL_SECONDS)
                 delay = 30 if expiry is None else max(0, min(30, expiry - time.time()))
-                self.storage.cache_changed.wait(delay)
+                cache.cache_changed.wait(delay)
 
         worker = Thread(target=purge, daemon=True, name="yt-mcp-cache-purge")
         worker.start()
@@ -78,7 +84,7 @@ class AppContext:
             yield
         finally:
             stop.set()
-            self.storage.cache_changed.set()
+            cache.cache_changed.set()
             worker.join()
 
 
@@ -119,5 +125,9 @@ def build_context(
             load_fixtures(find_dir("fixtures", settings.fixtures_dir)), auth, meter
         )
 
-    provider = CachingProvider(raw, storage, settings, require_network=ledger.require_network)
+    cache = storage
+    if settings.cache_in_memory:
+        storage.cache_clear()
+        cache = Storage(":memory:")
+    provider = CachingProvider(raw, cache, settings, require_network=ledger.require_network)
     return AppContext(settings, storage, ledger, auth, provider, raw, clock)

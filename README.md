@@ -107,6 +107,32 @@ failures are reported and resumed in the same playlist. Playlists default to pri
 `RATE_LIMITED`, `CONFIRMATION_REQUIRED`, `PROPOSAL_*`. Full schemas and the complete list:
 [docs/tool-reference.md](docs/tool-reference.md).
 
+## Local cache retention
+
+The server deletes expired public metadata while running and at startup. For a persistent
+cache, run the same cleanup independently of the server. The standalone command deletes
+expired entries and entries aged 28 days or more, leaving room for a missed daily run.
+Use the SQLite path for the MCP client's configured data directory.
+
+On Windows, register the daily and at-logon task from the repository root. Supply the
+full path to the Python interpreter you use for YT-MCP if your shell resolves a Store alias.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/register_cache_cleanup.ps1 -DatabasePath "$env:USERPROFILE/.yt-mcp/yt_mcp.sqlite3"
+Start-ScheduledTask -TaskName "YT-MCP Public Cache Cleanup"
+Get-ScheduledTaskInfo -TaskName "YT-MCP Public Cache Cleanup"
+```
+
+Keep this checkout available to the task. On macOS or Linux, use your OS scheduler to run
+`python -m yt_mcp.cache_cleanup --db /absolute/path/to/yt_mcp.sqlite3` daily from an
+environment with YT-MCP installed, with catch-up after downtime. A stopped machine or
+unavailable task account cannot enforce disk deletion while offline.
+
+Set `YT_MCP_CACHE_IN_MEMORY=1` in the MCP client's environment if the cache must leave no
+persisted metadata rows during downtime. At startup this clears old metadata cache rows
+and uses a process-local cache. Cache hits within the process still avoid quota use.
+The SQLite quota ledger and playlist proposal state remain persistent.
+
 ## Develop and verify
 
 ```sh

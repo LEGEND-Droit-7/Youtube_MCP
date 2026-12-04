@@ -24,6 +24,11 @@ SQLite file at `~/.yt-mcp/yt_mcp.sqlite3` (outside the repo) with tables `cache_
 `quota_events`, `quota_flags`, `proposals`, `proposal_items` (ER diagram in
 `docs/design/architecture.md`). Tokens are stored separately (0600 JSON file).
 
+The standalone cleanup command applies those expiries and a 28-day age cap to persisted
+public cache rows. Schedule it independently of the server on persistent deployments.
+With YT_MCP_CACHE_IN_MEMORY=1, startup clears old disk cache rows and keeps future cache
+entries in memory while the quota ledger and playlist proposal tables remain in SQLite.
+
 TTL per kind (seconds, overridable by `YT_MCP_CACHE_TTL_<KIND>`), clamped to 30 days:
 
 | Kind | TTL | Reason |

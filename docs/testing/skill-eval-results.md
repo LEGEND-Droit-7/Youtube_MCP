@@ -46,3 +46,14 @@ The `manual_llm` cases in each `skills/*/evals/evals.json` must be run in the de
 
 - Independent automated evaluation on C3 merge commit `868d704` passed **18 of 18 cases**.
 - Manual MCP client evaluations are pending for this checkout.
+
+## Retrospective Stage 1 and Stage 2 evidence (2026-12-04)
+
+| Snapshot checked | Result | Historical pre-submission result |
+|---|---|---|
+| Requirements/vault merge (aa974f0) | Vault validation passed. The snapshot has no skill-evaluation runner. | Unverified |
+| Design-era MCP/package merge (fe4085d) | Vault validation passed. The source distribution and wheel built. Skill instructions exist, but the runnable local-check and evaluation harness arrive in a later commit. | Unverified |
+
+These are retrospective checks on available snapshots. The original Stage 3 and C3
+records above retain their dates. The manual client table remains open until those
+cases are actually run.

@@ -11,10 +11,14 @@
 
 - The Stage 4 checkout passed 243 offline tests with three live tests deselected and all 18 automated skill evaluations. The local check built both distributions and exercised the MCP server over stdio. Ruff, vault validation, skill validation, and the repository secret scan passed.
 
+The Windows retention follow-up (2026-12-04, local changes based on 682bbd5) passed all 18 automated skill evaluations and the full local-check. The check built the source distribution and wheel, passed 252 offline tests (3 live tests deselected), started stdio with 9 tools and 2 resources, and completed a read-only call. Brain-query and the scripted replay demonstration passed. The replay verified the confirmation gate and returned the same playlist on retry.
+
+A Windows cleanup task was registered for the local default database and completed with exit status 0 on 2026-12-04. It runs independently of the server when its Windows account is signed in. The optional in-memory cache supports deployments that cannot rely on cleanup while offline.
+
 ## Open checks
 
-- Run and record the manual evaluations in the demo MCP client. The automated skill results cover the scripted cases.
+- Run and record the manual evaluations in the demo MCP client. The Windows follow-up checkout had no configured local AI MCP client or YouTube credentials available to the process. Replay and earlier scripted live OAuth evidence are recorded separately.
 - Record a successful scheduled live workflow run in this repository. Earlier live smoke and OAuth runs are documented in the test results and vault.
 - Release tags: none exist yet. Tag `main` (for example `v1.0.0`) only after the team accepts the release.
-- Track the legacy custom-channel URL fallback, timeout and closed-state retention, and operator guidance for uncertain writes as follow-up work.
+- Track the legacy custom-channel URL fallback, timeout, and operator guidance for uncertain writes as follow-up work.
 - Record team acceptance and a release tag when those steps are performed.

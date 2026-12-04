@@ -2,6 +2,22 @@
 
 Requirements link to the pull requests, implementation, tests, skills, and brain notes that provide evidence (SRS 6.2). Test paths are relative to `tests/`. [Planned work items](issues.md) describe the original backlog. The PR links below point to merged work in this repository.
 
+## GitHub issues
+
+The retrospective issues group the original work. The PR, code, test and vault links below provide the implementation evidence.
+
+| Coverage | GitHub issue |
+|---|---|
+| SRS, design, provider, quota, OAuth, MCP adapter | [#19](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/19) |
+| FR-1 through FR-5 and regression tests | [#20](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/20) |
+| CI, macOS runner incident, release documentation | [#21](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/21) |
+| NFR-7 cache retention | [#13](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/13) |
+| TQ-5 scheduled live testing | [#14](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/14) |
+| Stage 4 client acceptance | [#15](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/15) |
+| TQ-7 stage skill evaluation evidence | [#16](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/16) |
+| PR review and CI enforcement | [#17](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/17) |
+| Final release tag | [#18](https://github.com/LEGEND-Droit-7/Youtube_MCP/issues/18) |
+
 ## Functional requirements
 
 | Req | PR | Code | Tests (evidence) | Skill | Brain notes / ADR |

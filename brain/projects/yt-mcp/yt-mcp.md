@@ -27,6 +27,7 @@ YouTube Data API v3 only.
 - Key research: [[no-related-videos-endpoint]], [[tfidf-cosine-similarity]],
   [[youtube-api-quota]], [[oauth-installed-app-pkce]], [[prompt-injection-untrusted-metadata]]
 - Decisions: `docs/adr/` (ADR-001 ... ADR-007), each citing notes in this vault
+- Stage reviews: [[stage-2-vault-review]], [[stage-3-vault-review]]
 - Plan: `docs/development-plan.md`; traceability: `docs/traceability.md`
 - AI sessions: [[2026-11-25-claude-code-bootstrap]]
 

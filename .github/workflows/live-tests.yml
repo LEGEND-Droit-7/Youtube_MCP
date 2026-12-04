@@ -19,6 +19,13 @@ jobs:
       YT_MCP_LIVE_BUDGET_UNITS: "20"
       YT_MCP_LIVE_BUDGET_SEARCH: "2"
     steps:
+      - name: require YouTube API key
+        shell: bash
+        run: |
+          if [[ -z "$YT_MCP_API_KEY" ]]; then
+            echo "::error::Configure YT_MCP_API_KEY for the live-youtube workflow."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:

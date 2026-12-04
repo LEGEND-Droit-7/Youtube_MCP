@@ -1,6 +1,6 @@
 # ADR-0002: OAuth scopes - `youtube.readonly` by default, `youtube` for playlist writes
 
-- **Status:** Proposed (implemented in v0.4.0)
+- **Status:** Accepted by Naman Jindal (2026-12-04)
 - **Date:** 2026-11-25
 - **Deciders:** Kabir Ahuja, Aryan Malik, Naman Jindal
 - **Requirements:** FR-5.5, FR-6.1, NFR-5, security testing (minimum scopes)

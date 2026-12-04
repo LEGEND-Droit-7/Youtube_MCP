@@ -1,6 +1,6 @@
 # ADR-0007: Quota ledger with two buckets and worst-case pre-flight plans
 
-- **Status:** Proposed (implemented in v0.4.0)
+- **Status:** Accepted by Naman Jindal (2026-12-04)
 - **Date:** 2026-11-25
 - **Deciders:** Kabir Ahuja, Aryan Malik, Naman Jindal
 - **Requirements:** FR-7.2, FR-5.5, TQ-6, NFR-2, Appendix C (quota-reserve configuration)

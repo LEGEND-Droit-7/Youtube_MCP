@@ -1,6 +1,6 @@
 # ADR-0005: Playlist proposal store, confirmation gate and idempotent creation
 
-- **Status:** Proposed (implemented in v0.4.0)
+- **Status:** Accepted by Naman Jindal (2026-12-04)
 - **Date:** 2026-11-25
 - **Deciders:** Kabir Ahuja, Aryan Malik, Naman Jindal
 - **Requirements:** FR-5.3 - FR-5.6, NFR-3, NFR-4, NFR-6, security testing

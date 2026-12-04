@@ -15,10 +15,17 @@ The Windows retention follow-up (2026-12-04, local changes based on 682bbd5) pas
 
 A Windows cleanup task was registered for the local default database and completed with exit status 0 on 2026-12-04. It runs independently of the server when its Windows account is signed in. The optional in-memory cache supports deployments that cannot rely on cleanup while offline.
 
+- [x] Live API workflow configured and manually verified on main at 3233d59. The API-key check and all three smoke tests passed. [GitHub Actions run](https://github.com/LEGEND-Droit-7/Youtube_MCP/actions/runs/47383701646)
+
+- [x] Naman Jindal reported completing the live AI-client demonstration on his Windows laptop. [Manual evaluation record](../testing/skill-eval-results.md#manual-llm-in-the-loop-evaluations)
+  - FR-1 and FR-2 returned ranked similar videos and channels with explanations.
+  - FR-3 and FR-4 returned authorised recommendations and analysis with source availability labels.
+  - For FR-5, the client accepted a natural-language request, summarised official metadata and displayed the preview with runtimes, constraints, shortfall and privacy. A decline produced no write. Explicit approval produced a private playlist and a short analysis. A retry returned the same playlist.
+  - The engineering walkthrough included local-check, brain-query and a trace from a brain note through an ADR, implementation and regression test.
+
 ## Open checks
 
-- Run and record the manual evaluations in the demo MCP client. The Windows follow-up checkout had no configured local AI MCP client or YouTube credentials available to the process. Replay and earlier scripted live OAuth evidence are recorded separately.
-- Record a successful scheduled live workflow run in this repository. Earlier live smoke and OAuth runs are documented in the test results and vault.
+- [ ] Record the first automatic run triggered by the schedule. The manual workflow pass is recorded above.
 - Release tags: none exist yet. Tag `main` (for example `v1.0.0`) only after the team accepts the release.
 - Track the legacy custom-channel URL fallback, timeout, and operator guidance for uncertain writes as follow-up work.
 - Record team acceptance and a release tag when those steps are performed.

@@ -17,6 +17,8 @@ A Windows cleanup task was registered for the local default database and complet
 
 - [x] Live API workflow configured and manually verified on main at 3233d59. The API-key check and all three smoke tests passed. [GitHub Actions run](https://github.com/LEGEND-Droit-7/Youtube_MCP/actions/runs/47383701646)
 
+- [x] Expected evidence documented for all six manual skill evaluations. [Evaluation record](../testing/skill-eval-results.md#manual-llm-in-the-loop-evaluations)
+
 ## Open checks
 
 - [ ] Live AI-client demonstration. Expected evidence is listed below. Record the actual date, client, commit, tester, and outcome after the run.

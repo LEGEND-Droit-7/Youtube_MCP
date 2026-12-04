@@ -1,5 +1,7 @@
 """TQ-1: quota ledger (FR-7.2), cache TTLs (FR-7.3, NFR-7), configuration."""
 
+from contextlib import closing
+
 import pytest
 
 from yt_mcp.config import MAX_CACHE_TTL_SECONDS, Settings
@@ -10,7 +12,8 @@ from yt_mcp.storage import Storage
 
 @pytest.fixture
 def store(tmp_path):
-    return Storage(tmp_path / "db.sqlite3")
+    with closing(Storage(tmp_path / "db.sqlite3")) as storage:
+        yield storage
 
 
 def test_plan_cost_uses_two_buckets():
@@ -122,22 +125,23 @@ def test_env_file_loads_only_yt_mcp_keys_and_env_wins(monkeypatch, tmp_path):
 def test_reservation_is_shared_and_retry_uses_only_free_quota(tmp_path):
     settings = Settings(daily_unit_limit=2, quota_reserve_units=0)
     path = tmp_path / "shared.db"
-    first = QuotaLedger(Storage(path), settings)
-    second = QuotaLedger(Storage(path), settings)
-    plan = QuotaPlan().add("videos.list", 2)
+    with closing(Storage(path)) as first_store, closing(Storage(path)) as second_store:
+        first = QuotaLedger(first_store, settings)
+        second = QuotaLedger(second_store, settings)
+        plan = QuotaPlan().add("videos.list", 2)
 
-    def run():
-        first.require(plan)
-        with pytest.raises(YtMcpError, match="budget"):
-            second.record("videos.list")
-        first.record("videos.list")
-        with pytest.raises(YtMcpError, match="budget"):
-            first.record("videos.list", retry=True)
+        def run():
+            first.require(plan)
+            with pytest.raises(YtMcpError, match="budget"):
+                second.record("videos.list")
+            first.record("videos.list")
+            with pytest.raises(YtMcpError, match="budget"):
+                first.record("videos.list", retry=True)
 
-    first.run_workflow(run)
-    assert second.used()["units"] == 1
-    second.record("videos.list")
-    assert first.used()["units"] == 2
+        first.run_workflow(run)
+        assert second.used()["units"] == 1
+        second.record("videos.list")
+        assert first.used()["units"] == 2
 
 
 def test_reservation_expires_at_quota_rollover(store):
@@ -183,7 +187,7 @@ def test_existing_proposal_database_migrates_without_rewriting_hash(tmp_path):
     import sqlite3
 
     path = tmp_path / "legacy.sqlite3"
-    with sqlite3.connect(path) as conn:
+    with closing(sqlite3.connect(path)) as conn, conn:
         conn.execute(
             "CREATE TABLE proposals (proposal_id TEXT PRIMARY KEY, content_json TEXT NOT NULL, "
             "content_hash TEXT NOT NULL, status TEXT NOT NULL, created_at REAL NOT NULL, "

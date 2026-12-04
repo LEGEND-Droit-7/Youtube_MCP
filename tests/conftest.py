@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
 
@@ -48,29 +49,33 @@ def settings(tmp_path) -> Settings:
 def make_ctx(tmp_path):
     """Factory: make_ctx(auth_state=..., faults=..., fixtures=..., **settings_overrides)."""
 
-    def _make(
-        auth_state: str = "granted",
-        faults: dict | None = None,
-        fail_insert_video_ids: set[str] | None = None,
-        fixtures: dict | None = None,
-        clock=None,
-        **overrides: Any,
-    ):
-        s = Settings(mode="replay", data_dir=overrides.pop("data_dir", tmp_path), **overrides)
-        auth = ReplayAuth(auth_state)
-        data = fixtures if fixtures is not None else FIXTURES
+    with ExitStack() as resources:
 
-        def factory(a, meter):
-            return ReplayProvider(
-                data, a, meter, faults=faults, fail_insert_video_ids=fail_insert_video_ids
-            )
+        def _make(
+            auth_state: str = "granted",
+            faults: dict | None = None,
+            fail_insert_video_ids: set[str] | None = None,
+            fixtures: dict | None = None,
+            clock=None,
+            **overrides: Any,
+        ):
+            s = Settings(mode="replay", data_dir=overrides.pop("data_dir", tmp_path), **overrides)
+            auth = ReplayAuth(auth_state)
+            data = fixtures if fixtures is not None else FIXTURES
 
-        kwargs = {"provider_factory": factory, "auth": auth}
-        if clock is not None:
-            kwargs["clock"] = clock
-        return build_context(s, **kwargs)
+            def factory(a, meter):
+                return ReplayProvider(
+                    data, a, meter, faults=faults, fail_insert_video_ids=fail_insert_video_ids
+                )
 
-    return _make
+            kwargs = {"provider_factory": factory, "auth": auth}
+            if clock is not None:
+                kwargs["clock"] = clock
+            ctx = build_context(s, **kwargs)
+            resources.callback(ctx.close)
+            return ctx
+
+        yield _make
 
 
 @pytest.fixture

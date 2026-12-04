@@ -11,6 +11,7 @@ that would exceed the budget is rejected before calling the API.
 """
 
 import os
+from contextlib import closing
 
 import pytest
 
@@ -38,7 +39,8 @@ def live_ctx(tmp_path_factory):
         daily_search_limit=BUDGET_SEARCH,
         quota_reserve_units=0,
     )
-    return build_context(s)
+    with closing(build_context(s)) as ctx:
+        yield ctx
 
 
 def test_live_get_video_details(live_ctx):

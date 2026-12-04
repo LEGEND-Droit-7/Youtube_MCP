@@ -6,6 +6,7 @@ per-request quota metering.
 """
 
 import json
+from contextlib import ExitStack, closing
 
 import httpx
 import pytest
@@ -36,25 +37,39 @@ class Recorder:
         return self.responder(request, len(self.requests))
 
 
-def make(tmp_path, responder, *, api_key="test-key-not-real", auth=None):
-    s = Settings(mode="live", data_dir=tmp_path, api_key=api_key)
-    store = Storage(tmp_path / "db.sqlite3")
-    ledger = QuotaLedger(store, s)
-    rec = Recorder(responder)
-    client = httpx.Client(base_url=BASE_URL, transport=httpx.MockTransport(rec), timeout=10.0)
-    sleeps = []
-    prov = LiveProvider(
-        s, auth or ReplayAuth("granted"), LedgerMeter(ledger), http=client, sleep=sleeps.append
-    )
-    return prov, rec, ledger, sleeps
+@pytest.fixture
+def make_provider(tmp_path):
+    with ExitStack() as resources:
+
+        def make(responder, *, api_key="test-key-not-real", auth=None):
+            settings = Settings(mode="live", data_dir=tmp_path, api_key=api_key)
+            store = resources.enter_context(closing(Storage(tmp_path / "db.sqlite3")))
+            ledger = QuotaLedger(store, settings)
+            recorder = Recorder(responder)
+            client = resources.enter_context(
+                httpx.Client(
+                    base_url=BASE_URL, transport=httpx.MockTransport(recorder), timeout=10.0
+                )
+            )
+            sleeps = []
+            provider = LiveProvider(
+                settings,
+                auth or ReplayAuth("granted"),
+                LedgerMeter(ledger),
+                http=client,
+                sleep=sleeps.append,
+            )
+            return provider, recorder, ledger, sleeps
+
+        yield make
 
 
-def test_get_videos_batches_and_uses_api_key(tmp_path):
+def test_get_videos_batches_and_uses_api_key(make_provider):
     def responder(req, n):
         ids = req.url.params["id"].split(",")
         return httpx.Response(200, json={"items": [VIDEOS[i] for i in ids if i in VIDEOS]})
 
-    prov, rec, ledger, _ = make(tmp_path, responder)
+    prov, rec, ledger, _ = make_provider(responder)
     ids = list(VIDEOS)[:30] + [f"zz{n:09d}" for n in range(40)]  # 70 ids -> 2 batches
     videos = prov.get_videos(ids)
     assert len(rec.requests) == 2
@@ -65,8 +80,8 @@ def test_get_videos_batches_and_uses_api_key(tmp_path):
     assert ledger.used()["units"] == 2  # metered per request
 
 
-def test_personal_calls_use_bearer_token_not_key(tmp_path):
-    prov, rec, _, _ = make(tmp_path, lambda req, n: httpx.Response(200, json={"items": []}))
+def test_personal_calls_use_bearer_token_not_key(make_provider):
+    prov, rec, _, _ = make_provider(lambda req, n: httpx.Response(200, json={"items": []}))
     prov.get_subscriptions(10)
     req = rec.requests[0]
     assert req.headers["Authorization"].startswith("Bearer ")
@@ -77,14 +92,15 @@ def test_personal_calls_use_bearer_token_not_key(tmp_path):
 def test_timeout_configured_to_10_seconds(tmp_path):
     s = Settings(mode="live", data_dir=tmp_path)
     prov = LiveProvider(s, ReplayAuth("granted"))
-    assert prov.http.timeout.read == 10.0
+    with prov.http:
+        assert prov.http.timeout.read == 10.0
 
 
-def test_transient_timeout_retried_at_most_twice(tmp_path):
+def test_transient_timeout_retried_at_most_twice(make_provider):
     def responder(req, n):
         raise httpx.ReadTimeout("slow", request=req)
 
-    prov, rec, ledger, sleeps = make(tmp_path, responder)
+    prov, rec, ledger, sleeps = make_provider(responder)
     with pytest.raises(YtMcpError) as exc:
         prov.get_videos(["pyBasics001"])
     assert exc.value.code == "NETWORK_ERROR"
@@ -92,29 +108,29 @@ def test_transient_timeout_retried_at_most_twice(tmp_path):
     assert len(sleeps) == 2
 
 
-def test_rate_limit_retried_then_succeeds(tmp_path):
+def test_rate_limit_retried_then_succeeds(make_provider):
     def responder(req, n):
         if n == 1:
             return httpx.Response(429, json=err_body("rateLimitExceeded", 429))
         return httpx.Response(200, json={"items": [VIDEOS["pyBasics001"]]})
 
-    prov, rec, _, _ = make(tmp_path, responder)
+    prov, rec, _, _ = make_provider(responder)
     assert prov.get_videos(["pyBasics001"])[0].id == "pyBasics001"
     assert len(rec.requests) == 2
 
 
-def test_rate_limit_exhausts_retries(tmp_path):
-    prov, rec, _, _ = make(
-        tmp_path, lambda r, n: httpx.Response(403, json=err_body("userRateLimitExceeded"))
+def test_rate_limit_exhausts_retries(make_provider):
+    prov, rec, _, _ = make_provider(
+        lambda r, n: httpx.Response(403, json=err_body("userRateLimitExceeded"))
     )
     with pytest.raises(YtMcpError) as exc:
         prov.get_videos(["pyBasics001"])
     assert exc.value.code == "RATE_LIMITED" and len(rec.requests) == 3
 
 
-def test_quota_exceeded_not_retried_and_marks_ledger(tmp_path):
-    prov, rec, ledger, _ = make(
-        tmp_path, lambda r, n: httpx.Response(403, json=err_body("quotaExceeded"))
+def test_quota_exceeded_not_retried_and_marks_ledger(make_provider):
+    prov, rec, ledger, _ = make_provider(
+        lambda r, n: httpx.Response(403, json=err_body("quotaExceeded"))
     )
     with pytest.raises(YtMcpError) as exc:
         prov.search_videos("python", 10)
@@ -123,9 +139,9 @@ def test_quota_exceeded_not_retried_and_marks_ledger(tmp_path):
     assert ledger.is_exhausted()
 
 
-def test_youtube_signup_required_maps_to_no_channel(tmp_path):
-    prov, _, _, _ = make(
-        tmp_path, lambda r, n: httpx.Response(403, json=err_body("youtubeSignupRequired"))
+def test_youtube_signup_required_maps_to_no_channel(make_provider):
+    prov, _, _, _ = make_provider(
+        lambda r, n: httpx.Response(403, json=err_body("youtubeSignupRequired"))
     )
     with pytest.raises(YtMcpError) as exc:
         prov.insert_playlist("t", "d", "private")
@@ -133,7 +149,7 @@ def test_youtube_signup_required_maps_to_no_channel(tmp_path):
     assert "create_channel" in exc.value.next_action
 
 
-def test_expired_token_refreshes_once_then_retries(tmp_path):
+def test_expired_token_refreshes_once_then_retries(make_provider):
     class Auth(ReplayAuth):
         refreshed = 0
 
@@ -146,14 +162,13 @@ def test_expired_token_refreshes_once_then_retries(tmp_path):
             return httpx.Response(401, json=err_body("authError", 401))
         return httpx.Response(200, json={"items": []})
 
-    prov, rec, _, _ = make(tmp_path, responder, auth=Auth("granted"))
+    prov, rec, _, _ = make_provider(responder, auth=Auth("granted"))
     prov.get_my_playlists(5)
     assert Auth.refreshed == 1 and len(rec.requests) == 2
 
 
-def test_expired_token_refresh_rejected(tmp_path):
-    prov, _, _, _ = make(
-        tmp_path,
+def test_expired_token_refresh_rejected(make_provider):
+    prov, _, _, _ = make_provider(
         lambda r, n: httpx.Response(401, json=err_body("authError", 401)),
         auth=ReplayAuth("expired"),
     )
@@ -162,32 +177,32 @@ def test_expired_token_refresh_rejected(tmp_path):
     assert exc.value.code == "AUTH_EXPIRED"
 
 
-def test_not_found_and_server_error_mapping(tmp_path):
-    prov, _, _, _ = make(
-        tmp_path, lambda r, n: httpx.Response(404, json=err_body("playlistNotFound", 404))
+def test_not_found_and_server_error_mapping(make_provider):
+    prov, _, _, _ = make_provider(
+        lambda r, n: httpx.Response(404, json=err_body("playlistNotFound", 404))
     )
     with pytest.raises(YtMcpError) as exc:
         prov.get_playlist_items("PLx", 10)
     assert exc.value.code == "NOT_FOUND"
-    prov, rec, _, _ = make(tmp_path, lambda r, n: httpx.Response(503, text="unavailable"))
+    prov, rec, _, _ = make_provider(lambda r, n: httpx.Response(503, text="unavailable"))
     with pytest.raises(YtMcpError) as exc:
         prov.get_videos(["pyBasics001"])
     assert exc.value.code == "API_UNAVAILABLE" and len(rec.requests) == 3
 
 
-def test_insert_playlist_request_body_private(tmp_path):
+def test_insert_playlist_request_body_private(make_provider):
     def responder(req, n):
         body = json.loads(req.content)
         assert body["status"]["privacyStatus"] == "private"
         assert req.headers["Authorization"].startswith("Bearer ")
         return httpx.Response(200, json={"id": "PLnew"})
 
-    prov, _, ledger, _ = make(tmp_path, responder)
+    prov, _, ledger, _ = make_provider(responder)
     assert prov.insert_playlist("Title", "Desc", "private") == "PLnew"
     assert ledger.used()["units"] == 50
 
 
-def test_search_paging_and_channel_resolution(tmp_path):
+def test_search_paging_and_channel_resolution(make_provider):
     def responder(req, n):
         if req.url.path.endswith("/search"):
             if "pageToken" not in req.url.params:
@@ -204,7 +219,7 @@ def test_search_paging_and_channel_resolution(tmp_path):
         assert req.url.params["forHandle"] == "@mlmentor"
         return httpx.Response(200, json={"items": [{"id": "UC" + "m" * 22}]})
 
-    prov, rec, ledger, _ = make(tmp_path, responder)
+    prov, rec, ledger, _ = make_provider(responder)
     assert len(prov.search_videos("python", 80)) == 80
     assert ledger.used()["search"] == 2
     from yt_mcp.validation import parse_channel_ref
@@ -212,11 +227,11 @@ def test_search_paging_and_channel_resolution(tmp_path):
     assert prov.resolve_channel(parse_channel_ref("@mlmentor")) == "UC" + "m" * 22
 
 
-def test_uncertain_playlist_post_does_not_retry_and_is_metered(tmp_path):
+def test_uncertain_playlist_post_does_not_retry_and_is_metered(make_provider):
     def responder(req, n):
         raise httpx.ReadTimeout("result lost", request=req)
 
-    prov, rec, ledger, sleeps = make(tmp_path, responder)
+    prov, rec, ledger, sleeps = make_provider(responder)
     with pytest.raises(YtMcpError) as exc:
         prov.insert_playlist("Title", "Desc", "private")
     assert exc.value.code == "WRITE_OUTCOME_UNKNOWN"
@@ -224,7 +239,7 @@ def test_uncertain_playlist_post_does_not_retry_and_is_metered(tmp_path):
     assert ledger.used()["units"] == 50
 
 
-def test_the_overall_attempt_deadline_bounds_a_slow_transport(tmp_path):
+def test_the_overall_attempt_deadline_bounds_a_slow_transport(make_provider):
     from threading import Event
 
     release = Event()
@@ -233,7 +248,7 @@ def test_the_overall_attempt_deadline_bounds_a_slow_transport(tmp_path):
         release.wait(3)
         return httpx.Response(200, json={"items": []})
 
-    prov, rec, ledger, _ = make(tmp_path, responder)
+    prov, rec, ledger, _ = make_provider(responder)
     prov.settings.http_timeout_seconds = 0.05
     prov.settings.http_max_retries = 0
     try:
@@ -246,10 +261,9 @@ def test_the_overall_attempt_deadline_bounds_a_slow_transport(tmp_path):
         release.set()
 
 
-def test_public_oauth_fallback_excludes_private_video_metadata(tmp_path):
+def test_public_oauth_fallback_excludes_private_video_metadata(make_provider):
     private = {**VIDEOS["pyBasics001"], "status": {"privacyStatus": "private"}}
-    provider, recorder, _, _ = make(
-        tmp_path,
+    provider, recorder, _, _ = make_provider(
         lambda request, attempt: httpx.Response(200, json={"items": [private]}),
         api_key=None,
     )

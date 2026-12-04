@@ -224,9 +224,11 @@ def test_loopback_callback_rejects_bad_state_then_accepts_good_state(tmp_path):
 
     def hit(query: str) -> int:
         try:
-            return urllib.request.urlopen(started["redirect_uri"] + query, timeout=5).status  # noqa: S310
+            with urllib.request.urlopen(started["redirect_uri"] + query, timeout=5) as response:  # noqa: S310
+                return response.status
         except urllib.error.HTTPError as err:
-            return err.code
+            with err:
+                return err.code
 
     assert hit("?code=abc&state=WRONG") == 400 and not auth.is_authorized()
     assert hit(f"?code=abc&state={state}") == 200 and auth.is_authorized()

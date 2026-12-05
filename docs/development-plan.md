@@ -81,3 +81,5 @@ Each PR is reviewed by a different member (CONTRIBUTING.md). Merge order: #1 -> 
 | Live API returns sparse metadata (no tags/language) | features renormalise; language filter reports exclusions instead of guessing |
 | Demo network failure | replay mode + MCP Inspector fallback (ADR-0006) |
 | Member cannot explain AI-drafted code | ownership table above; review + walkthrough before merge |
+
+Hello World!

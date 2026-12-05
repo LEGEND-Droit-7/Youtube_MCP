@@ -1,0 +1,309 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=18mm,bottom=19mm,left=21mm,right=21mm]{geometry}
+\usepackage{microtype,booktabs,tabularx,array,amsmath}
+\usepackage{enumitem,titlesec,xcolor,caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{InkBlue}{HTML}{19364F}
+\definecolor{MutedBlue}{HTML}{415971}
+\definecolor{RuleBlue}{HTML}{9BB0C1}
+\definecolor{SoftBlue}{HTML}{EEF4F8}
+\definecolor{SoftGreen}{HTML}{EDF5EE}
+\definecolor{SoftAmber}{HTML}{F8F1E3}
+\hypersetup{
+  pdftitle={YouTube Video Intelligence MCP Server},
+  pdfauthor={Kabir Ahuja, Aryan Malik, Naman Jindal},
+  colorlinks=true,allcolors=InkBlue
+}
+\titleformat{\section}{\large\bfseries}{\thesection}{.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.8em}{}
+\titlespacing*{\section}{0pt}{1.45ex plus .3ex}{.65ex}
+\titlespacing*{\subsection}{0pt}{1.25ex plus .2ex}{.45ex}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parskip}{.55ex}
+\linespread{1.015}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.72}
+\renewcommand{\textfraction}{.12}
+\raggedbottom
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.17}
+\setlist[itemize]{leftmargin=*,topsep=.5ex,itemsep=.4ex,parsep=0pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\repo}{https://github.com/LEGEND-Droit-7/Youtube_MCP}
+\newcommand{\repoLink}[2]{\href{\repo/#1}{#2}}
+\newcommand{\Tool}[1]{\texttt{#1}}
+
+\begin{document}
+
+{\sffamily\bfseries\small\color{InkBlue} Project Report\hfill Software Engineering Lab \textbar{} Project 1\par}
+\vspace{.8em}
+{\LARGE\bfseries\color{InkBlue} YouTube Video Intelligence MCP Server\par}
+\vspace{.4em}
+{\color{RuleBlue}\hrule height .65pt}
+\vspace{.6em}
+\begin{tabularx}{\textwidth}{@{}Y L{.17\textwidth} Y L{.17\textwidth}@{}}
+\textbf{Kabir Ahuja} & \textcolor{MutedBlue}{BT2024004} &
+\textbf{Aryan Malik} & \textcolor{MutedBlue}{BT2024006}\\
+\textbf{Naman Jindal} & \textcolor{MutedBlue}{BT2024203} &
+\multicolumn{2}{l@{}}{\small IIIT Bangalore}
+\end{tabularx}
+
+{\small\textbf{Repository}\quad\href{\repo}{\nolinkurl{github.com/LEGEND-Droit-7/Youtube_MCP}}
+\hfill \repoLink{releases/tag/v1.0.0}{\textbf{Submission tag \Tool{v1.0.0}}}\par}
+
+\begin{center}\textbf{Abstract}\end{center}
+\begin{quote}\small
+YT-MCP lets an AI assistant find similar YouTube videos and channels, recommend videos, and build playlists within limits set by the user. The assistant sends requests to a local Python server using the Model Context Protocol (MCP). The server ranks information from YouTube, shows a playlist preview, and waits for the user to approve it before creating anything. The same tool flow works with real YouTube data or with examples used for offline testing. The project also includes automated tests, reusable instructions for the assistant, and an Obsidian notebook for team decisions and evidence.
+\end{quote}
+
+\section{Introduction}
+A user can ask for an hour of study material with no video longer than 20 minutes. The MCP client converts the request into tool arguments. The server searches and ranks candidates, checks constraints, and reports any shortfall before the user decides whether to create a playlist. The project uses the official YouTube Data API v3. Its analyses use likes, subscriptions and playlists. Transcripts, scraping and downloads are outside the project scope.
+
+Two design choices shaped the project. First, the server exposes a small set of typed tools so the client can inspect the fields it sends and receives. Second, the client can ask for a proposed playlist without granting permission to change the account. This separation lets a user adjust language, duration or privacy in the preview before authorising a write. Public discovery, account analysis and playlist creation run through the same MCP adapter.
+
+\section{Requirements and completion status}
+The Software Requirements Specification (SRS v1.4) defines five core features and three supporting requirements. GitHub continuous integration (CI) builds and tests the project automatically. Offline tests use invented example data and simulated API responses. Live verification is recorded separately in the \repoLink{blob/main/docs/testing/test-results.md}{test results}.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Functional requirements, tools and evidence}
+\begin{tabularx}{\linewidth}{@{}L{.075\linewidth} L{.42\linewidth} L{.15\linewidth} Y@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement and MCP tools} & \textbf{Status} & \textbf{Evidence}\\
+\midrule
+FR-1 & Rank similar videos; \Tool{get\_video\_details}, \Tool{find\_similar\_videos} & Implemented & Metadata ranking, missing tags, live smoke\\
+FR-2 & Rank similar channels; \Tool{find\_similar\_channels} & Implemented & MCP rankings, hidden statistics\\
+FR-3 & Recommendations; \Tool{recommend\_videos} & Implemented & Signals, partial data and no-data cases\\
+FR-4 & Engagement analysis; \Tool{analyze\_engagement} & Implemented & Source labels, duration, trends, period comparison\\
+FR-5 & Preview and create; \Tool{propose\_playlist}, \Tool{create\_playlist} & Implemented & Confirmation, live write, same-playlist retry\\
+FR-6 & Google OAuth; \Tool{auth\_start} & Implemented & Scopes, reauthorisation, no-channel handling\\
+FR-7 & Live and replay providers, quotas and cache; \Tool{get\_server\_status} & Implemented & Preflight, metering and status tests\\
+FR-8 & Input validation and structured errors & Implemented & Negative and security tests\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{System architecture}
+The AI client sends a request to the MCP adapter, which is the entry point to the Python server. The adapter checks the request and passes it to the part of the code that handles the feature. The live provider gets data from YouTube. The replay provider returns prepared examples, so the rest of the system can be tested in the same way without making real API calls. The client and server communicate through standard input and output (\Tool{stdio}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=RuleBlue,rounded corners=2pt,align=center,font=\small,
+    minimum height=9mm,text width=31mm,inner sep=3pt},
+  flow/.style={-{Latex[length=2mm]},draw=MutedBlue,thick},
+  node distance=5mm and 6mm
+]
+\node[box,fill=SoftBlue] (client) {AI client};
+\node[box,fill=SoftBlue,right=of client] (mcp) {MCP adapter};
+\node[box,fill=SoftGreen,right=of mcp] (services) {Domain services};
+\node[box,fill=SoftAmber,right=of services] (provider) {Provider interface};
+\node[box,fill=SoftAmber,below=of provider] (youtube) {YouTube API\\or replay fixtures};
+\node[box,fill=SoftGreen,below=of services] (sql) {SQLite quotas, cache\\and proposals};
+\node[box,fill=SoftBlue,below=of mcp] (oauth) {Google OAuth\\and token store};
+\draw[flow] (client)-- node[above,font=\scriptsize]{stdio} (mcp);
+\draw[flow] (mcp)--(services);
+\draw[flow] (services)--(provider);
+\draw[flow] (provider)--(youtube);
+\draw[flow] (services)--(sql);
+\draw[flow] (mcp)--(oauth);
+\end{tikzpicture}
+\caption{Main components and their responsibilities}
+\end{figure}
+
+The \repoLink{blob/main/docs/design/architecture.md}{design document} contains the UML class, sequence and proposal-state diagrams, along with the SQLite ER diagram. Seven \repoLink{tree/main/docs/adr}{accepted Architecture Decision Records (ADRs)} cover the runtime, OAuth scopes, cache, ranking, confirmation, demonstration client and quota accounting. Each cites a distilled note from the vault.
+
+\subsection{Request flow and state}
+For example, when a user asks for similar videos, the adapter checks the video link. The discovery code estimates how many YouTube requests it will need. The provider fetches the source video and candidate information, grouping lookups where possible. The discovery code ranks the candidates and returns the list with reasons. If the video is unavailable, the server returns an error code and guidance the client can show to the user.
+
+SQLite is the local database. It holds three kinds of information. The cache keeps recent public video and channel information so the server can reuse it. The usage record keeps track of the daily API allowance. The proposal record keeps the exact preview and saves progress if playlist creation is interrupted. Sign-in tokens are stored separately. This separation means cleaning old cached data leaves the usage record and playlist progress in place.
+
+\section{Design of the main features}
+\subsection{Similar videos and channels (FR-1 and FR-2)}
+The server searches for candidates using information about the source, then ranks those candidates locally. For videos, the most important factor is how closely the written descriptions match. Shared tags, category and video length can also improve a match. Channels are compared using their text and topics, with audience size considered when that information is public.
+
+\textbf{How the text comparison works.} TF-IDF makes distinctive words count more than common words. Cosine similarity compares the resulting word patterns. For example, a video that shares the source's topic and tags can rank above a video that merely has a similar running time. When tags or channel statistics are missing, the comparison relies on the information that is available and explains what contributed to the result.
+
+The server also cleans search terms before sending them to YouTube. If an older custom channel link cannot be resolved, the tool suggests using a channel handle or ID.
+
+\subsection{Recommendations and engagement (FR-3 and FR-4)}
+With the user's permission, the server looks at available likes, subscriptions and playlists. These signals give the recommendation tool clues about the user's interests. The engagement tool answers a different question by summarising what is already in the account, including common channels and categories, typical video length and changes over time. When dates are available, they come from subscription records or playlist additions.
+
+The server reads only a limited sample to keep API usage predictable. The response tells the user which account data was available and which could not be read. For example, an empty playlist and a playlist that the server could not access are shown differently. The summary describes the sample it retrieved, so a user can judge how representative it is.
+
+\subsection{Playlist creation (FR-5)}
+The server filters videos by topic, duration and language. It shows the selected videos, their individual and total length, the language information and the privacy setting. If the user asks for 60 minutes and only 45 minutes of suitable content is available, the preview shows the 15-minute shortfall. At this point no playlist has been created.
+
+\textbf{Approval and recovery.} The server gives the preview an ID and saves a hash, which acts like a fingerprint of the exact proposal. The preview expires after 30 minutes by default. If the title, videos or privacy change, the user approves a new preview. When the user confirms, the server checks that the preview still matches, that the account has permission, and that quota is available.
+
+A network failure can hide a successful write. To handle that case, the server looks for the original playlist and checks the progress it saved before retrying. It reports which videos were added, failed or skipped. The retry can then continue with the same playlist rather than creating a second one.
+
+For example, a three-item approved playlist has a planned write cost of 200 general units by default, consisting of 50 units for playlist creation and 50 for each insertion. Any reads or recovery calls are accounted for separately. A decline leaves the proposal as a preview and performs no playlist write.
+
+\section{Safety, security and quota}
+\begin{itemize}
+  \item \textbf{Confirmation.} Only the playlist creation tool can change the account. It requires approval of the exact preview. A video title or description is treated as content and cannot serve as user consent.
+  \item \textbf{OAuth and privacy.} OAuth is the Google sign-in and consent process. It lets the server request access without seeing the user's password. Reading private account information requires permission, and playlist creation needs permission to write. Playlists default to private, and personal account information stays out of the public cache.
+  \item \textbf{Quota and retention.} A local counter checks whether the tool request fits within the API allowance before it proceeds. Search calls and general API units are tracked separately. Public data is kept only for a limited time, with a Windows cleanup task and an optional cache that keeps data in memory.
+\end{itemize}
+
+\subsection{Operational rules}
+The default daily allowance used in the project is 10,000 general units and 100 search requests. Most lookups cost one general unit. The server leaves 200 general units in reserve and counts each API attempt, including retries. If a request would exceed the remaining allowance, the server stops before making the YouTube call. The available balance is an estimate because other applications can share the same Google Cloud quota.
+
+A cache is temporary storage for results the server can reuse. Video information is normally reused for up to a day, while channel information, search results and upload lists have their own limits. A Windows task removes old entries even when the server is closed, provided the machine and account are available. An optional memory-only cache avoids saving new entries to disk.
+
+\section{Testing and AI-assisted development}
+GitHub builds the package and runs the tests on Windows, macOS and Linux. It also checks formatting, scans for secrets, and validates the skill files and links in the team notebook. The live workflow runs a small set of checks against real YouTube with a limit of 20 units and two searches. \repoLink{blob/main/docs/testing.md}{Testing plan and evidence}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Testing levels and representative cases}
+\begin{tabularx}{\linewidth}{@{}L{.24\linewidth} Y@{}}
+\toprule
+\textbf{Level} & \textbf{Cases}\\
+\midrule
+Unit & Reference validation, scoring, duration parsing, constraint selection, cache and quota\\
+Integration & Mocked HTTP requests, paging, retries, OAuth callback, SQLite reservations\\
+System & FR-1 through FR-5 through MCP, including playlist preview, explicit approval and retry\\
+Negative & Invalid IDs, inaccessible data, rate limits, expired grants and over-budget rejection\\
+Security & Scope enforcement, token protection, metadata injection, write entry points and secret scanning\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Results.} The local Windows verification of the tagged snapshot passed 252 offline tests, with three live tests deselected, and measured 93.4\% statement coverage. The 18 automated skill evaluations passed. A subsequent test-cleanup commit \Tool{7f517b3} reran the offline suite with warnings treated as errors and passed all 252 selected tests without warnings. GitHub CI passed on the tag and on the follow-up commit. The manually dispatched GitHub live workflow passed all three smoke tests. The first automatic run remained outstanding at the time of this report.
+
+\medskip
+\repoLink{actions/runs/47399516609}{Tagged snapshot CI}\quad
+\repoLink{actions/runs/47406091906}{Follow-up CI}\quad
+\repoLink{actions/runs/47383701646}{Manual live smoke run}
+
+\subsection{How to interpret the validation results}
+The offline tests use prepared data, simulated API responses and a clock the tests can control. This lets the team check expired approval, exhausted quota and lost replies without using the real API. The real API smoke job checks public video lookup, similar-video search and budget enforcement. An earlier signed-in run exercised live playlist creation and confirmed that a retry returned the original playlist ID. The Stage 4 review separately records the team-reported AI-client demonstration.
+
+The coverage figure is the share of code statements exercised in the tagged test run. Package build and server startup were checked separately by \Tool{local-check}. The follow-up on \Tool{main} closed database connections and HTTP responses when each test finished. It removed the resource warnings without changing the shipped tag.
+
+\subsection{Defects and evidence}
+The \repoLink{blob/main/docs/defects.md}{defect log} records symptoms, fixes and regression tests. For example, DEF-009 tracks interrupted playlist writes and recovery, DEF-010 tracks quota reservation and retry accounting, and DEF-017 tracks expiry cleanup independent of the server.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Examples of defects tied to regression evidence}
+\begin{tabularx}{\linewidth}{@{}L{.13\linewidth} Y Y@{}}
+\toprule
+\textbf{Defect} & \textbf{Observed problem} & \textbf{Fix and regression focus}\\
+\midrule
+DEF-005 & Links in live descriptions polluted ranking and interest terms. & URLs, email addresses and mentions are removed before tokenisation. Regression checks preserve relevant topic terms.\\
+DEF-008 & An inaccessible playlist was hidden when other sources succeeded. & Report failed sources alongside available sources and sample limits. Both personal tools have regression coverage.\\
+DEF-009 & An interrupted write could be resent or resumed under the wrong account. & Save write progress and check the original channel before retrying. Tests cover lost responses and retries.\\
+DEF-010 & Retry accounting could exceed planned budget. & Check both allowances up front and count calls as they are sent. Tests verify that an over-budget request makes no API call.\\
+DEF-017 & Expired cached data could remain while the server was stopped. & Standalone cleanup and memory-only cache mode. Tests verify expired-row deletion and preservation of other state.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Use of AI}
+AI assistance helped draft implementation, documentation, tests and verification scripts. Evidence comes from executable tests, CI logs and documented team checks. The manual client evaluation record attributes the demonstration to the teammate who reported it. Google consent and explicit playlist approval remained human steps.
+
+\section{Agent Skills and Second Brain}
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Skills and evaluation evidence}
+\begin{tabularx}{\linewidth}{@{}L{.21\linewidth} Y Y@{}}
+\toprule
+\textbf{Skill} & \textbf{Purpose} & \textbf{Evidence}\\
+\midrule
+\Tool{video-to-playlist} & Summarise metadata, find similar videos, preview, confirm, create, analyse & Replay checks for approval, expiry and retry; recorded manual client cases\\
+\Tool{local-check} & Build, run the tests, start MCP over stdio and make a read-only call & Source distribution and wheel built; nine tools and two resources discovered\\
+\Tool{brain-ingest} & Capture sources with requirement links and log the run & Ingest and duplicate cases; vault run log\\
+\Tool{brain-refine} & Organise notes, fix links and update the index & Move, merge and link-repair cases\\
+\Tool{brain-query} & Answer project questions with evidence from the vault & Quota, related videos and OAuth search cases\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Second Brain is the team's Obsidian notebook. It has an inbox, index and activity log. PARA groups notes into Projects, Areas, Resources and Archive. Distilled notes support the design choices and link requirements to implementation evidence. The final vault check validated 57 notes and ADR citations. The \repoLink{blob/main/docs/testing/skill-eval-results.md}{skill evaluation record} distinguishes automated evaluations from the team-reported manual client session.
+
+\textbf{Example evidence chain.} The vault note on untrusted metadata explains why tool inputs should be separated from video titles. ADR-0005 explains why approval must refer to an exact saved preview. The playlist service enforces the checks, and the confirmation and security regressions cover the corresponding failure modes. The \repoLink{blob/main/docs/traceability.md}{traceability matrix} links that evidence to FR-5, NFR-3 and NFR-6.
+
+\section{Submission deliverables}
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Stage 2 and Stage 3 submission paths}
+\begin{tabularx}{\linewidth}{@{}L{.29\linewidth} Y@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Repository location}\\
+\midrule
+Architecture, UML and ER diagrams & \repoLink{blob/main/docs/design/architecture.md}{\Tool{docs/design/architecture.md}}\\
+Architecture decision records & \repoLink{tree/main/docs/adr}{\Tool{docs/adr/}}\\
+Second Brain workflow skills & \repoLink{tree/main/skills/brain}{\Tool{skills/brain/brain-refine/} and \Tool{skills/brain/brain-query/}}\\
+Local check and product skill & \repoLink{tree/main/skills/local-check}{\Tool{skills/local-check/}} and \repoLink{tree/main/skills/video-to-playlist}{\Tool{skills/video-to-playlist/}}\\
+Vault and stage reviews & \repoLink{blob/main/brain/index.md}{\Tool{brain/index.md}}, \repoLink{blob/main/brain/log.md}{\Tool{brain/log.md}}, and the Stage 2 and 3 vault notes\\
+Automated test suite & \repoLink{tree/main/tests}{\Tool{tests/}}\\
+Plan, cases, execution and evaluations & \repoLink{blob/main/docs/testing.md}{\Tool{docs/testing.md}}\\
+Defects and regressions & \repoLink{blob/main/docs/defects.md}{\Tool{docs/defects.md}}\\
+Requirements traceability & \repoLink{blob/main/docs/traceability.md}{\Tool{docs/traceability.md}}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Stage 4 evidence.} The review records the scripted live OAuth run, the replay checks, and Naman's reported live AI-client demonstration. The traceability walkthrough connects confirmation safety to the prompt-injection vault note, ADR-0005, the playlist service and regression tests. The release tag identifies the submitted Git commit. \repoLink{blob/main/docs/reviews/stage-4-review.md}{Stage 4 review}
+
+\section{Team process and contributions}
+The team split work by feature area and used GitHub pull requests, WhatsApp and in-person check-ins for handoffs. The issue tracker includes retrospective entries linking earlier work to its actual PRs and commits. CI, PR records and the traceability matrix describe the integration history.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Team contributions}
+\begin{tabularx}{\linewidth}{@{}L{.29\linewidth} Y@{}}
+\toprule
+\textbf{Member} & \textbf{Main contributions}\\
+\midrule
+Kabir Ahuja & Requirements and design documentation, vault, CI checks, demo scripts and replay rehearsals\\
+Aryan Malik & Backend foundations, live and replay providers, OAuth, MCP packaging and live verification\\
+Naman Jindal & Ranking and discovery, playlist confirmation, test regressions, traceability and Windows cache-cleanup verification\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The team used the same interface for live and replay data so feature work could be built and tested before live credentials were available. Once components were integrated, regression cases were added for defects that crossed boundaries, such as a quota failure during a playlist write or an unavailable source during engagement analysis.
+
+\section{Challenges, learnings and reflections}
+\begin{itemize}
+\item \textbf{Repeatable testing.} With a shared provider interface, fixtures drove the same MCP and service flow used in live mode. Simulated errors made it possible to test quota limits and failed requests consistently.
+\item \textbf{Ambiguous writes.} A request can reach YouTube even if its response is lost. Durable proposal state and recovery checks let retries preserve the original playlist.
+\item \textbf{Live authorisation.} Browser consent and account permissions needed separate verification beyond HTTP mocks. The recorded live test and earlier OAuth demonstration provide complementary evidence.
+\item \textbf{Traceability.} Linking design decisions to vault research and tests made it possible to explain why the server owns ranking, budgeting and confirmation.
+\end{itemize}
+
+\section{Limitations and conclusion}
+The project analyses authorised account signals within the API's available data. It cannot produce watch history, infer the contents of a transcript, or derive like timestamps from unavailable fields. A strict topic, language or duration request can leave a shortfall which is displayed in the preview. These boundaries are reflected in the tool responses and tests.
+
+\subsection{Reproducing the submission checks}
+From the repository root on tag \Tool{v1.0.0}, install the dev dependencies and run these checks in replay mode.
+
+{\small
+\begin{verbatim}
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python scripts/run_skill_evals.py --no-write
+python skills/local-check/scripts/local_check.py --skip-tests --json
+\end{verbatim}
+}
+
+The final command verifies the build and MCP startup after the separate offline test run.
+
+YT-MCP delivers discovery, recommendations, engagement analysis and confirmation-gated playlist creation through one MCP server. The submission includes the design, tests, skill evaluations, knowledge vault and traceability records. The \repoLink{releases/tag/v1.0.0}{published \Tool{v1.0.0} release} points to the submitted commit, \Tool{b26bb5f}.
+
+\end{document}
+
